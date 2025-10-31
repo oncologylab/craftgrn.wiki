@@ -183,5 +183,5 @@ light_condition_grn(
 ## See also
 
 - **Upstream step:** *Correlation‑Based Refinement* (ATAC→gene and FP→gene).  
-- **Function reference:** [`build_basal_grn` wiki page](https://github.com/oncologylab/episcope/wiki/build_basal_grn).
+- **Function reference:** [`build_basal_grn` wiki page](https://github.com/oncologylab/episcope/wiki/Network-Assembly-Validation-and-Condition-Lighting).
 
