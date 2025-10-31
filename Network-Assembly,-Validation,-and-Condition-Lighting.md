@@ -14,7 +14,7 @@ This page documents the final three steps that turn correlation‑screened links
 
 **Purpose.** Collapse per‑peak correlations into a TF→gene edge list with per‑edge evidence carried along (peak, motif, TF–FP stats; gene correlation stats). The basal GRN is *condition‑agnostic* and serves as the scaffold for condition lighting.
 
-![Basal GRN assembly schematic](build_basal_grn.png)
+![Basal GRN assembly schematic](https://github.com/oncologylab/episcope/raw/main/figures/build_basal_grn.png)
 
 ### Inputs
 - `fp_gene_corr_kept` — table of footprint‑to‑gene pairs that passed multiple‑testing and |r| cutoffs (from the FP→gene correlation step).
