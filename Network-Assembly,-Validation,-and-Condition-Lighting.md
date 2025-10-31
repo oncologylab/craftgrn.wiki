@@ -50,7 +50,7 @@ basal <- build_basal_grn(
 
 **Purpose.** Check whether predicted targets of a TF **shift in the expected direction** following TF knockdown/knockout (negative control) or overexpression/CRISPRa (positive control). Backed by a small, reproducible **SQLite** database constructed from public DE results.
 
-![Validation flow using perturbation DB](validate_grn_perturbation.png)
+![Validation flow using perturbation DB](https://github.com/oncologylab/episcope/raw/main/figures/validate_grn_perturbation.png)
 
 ### Two parts
 
