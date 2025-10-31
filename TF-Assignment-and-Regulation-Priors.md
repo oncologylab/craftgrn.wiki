@@ -5,8 +5,6 @@
 
 ---
 
-## Figure
-
 ![TF assignment by footprint–TF correlation](https://github.com/oncologylab/episcope/raw/main/figures/map_tf_to_footprints.png)
 
 This schematic shows how motif‑family footprints are correlated with TF mRNA across individuals; strong, significant correlations (R≫0; FDR<0.05) identify the **active regulator** for each footprint, which is then projected to target genes through regulation priors.
