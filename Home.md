@@ -7,10 +7,9 @@ Welcome to the episcope wiki!
 
 ## Figure
 
-> Place this PNG in the wiki repo at `images/load_footprints_alignment.png`, then embed:
 
 ```markdown
-![Footprint alignment and correction workflow](images/load_footprints_alignment.png)
+![Footprint alignment and correction workflow](figures/load_footprints_alignment.png)
 ```
 
 (Use the provided illustration to show how multiple motif-redundant footprint calls collapse to a consensus per site, followed by normalization.)
