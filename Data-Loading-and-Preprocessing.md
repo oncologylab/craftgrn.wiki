@@ -1,5 +1,3 @@
-# load_footprints
-
 > **Goal.** Import footprint scores and annotations from mainstream pipelines (fp-tools, TOBIAS), harmonize identifiers, **align motif-redundant footprints to consensus sites**, and apply footprint **signal correction + peak-wise quantile normalization** to prepare inputs for episcope’s ATAC–RNA GRN pipeline.
 
 
