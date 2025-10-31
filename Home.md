@@ -3,16 +3,10 @@ Welcome to the episcope wiki!
 
 > **Goal.** Import footprint scores and annotations from mainstream pipelines (fp-tools, TOBIAS), harmonize identifiers, **align motif-redundant footprints to consensus sites**, and apply footprint **signal correction + peak-wise quantile normalization** to prepare inputs for episcope’s ATAC–RNA GRN pipeline.
 
----
 
-## Figure
-![alt](![Footprint alignment and correction workflow](https://github.com/oncologylab/episcope/blob/main/figures/footprint-alignment.png))
-
-```markdown
 ![Footprint alignment and correction workflow](https://github.com/oncologylab/episcope/blob/main/figures/footprint-alignment.png)
-```
 
-(Use the provided illustration to show how multiple motif-redundant footprint calls collapse to a consensus per site, followed by normalization.)
+(the provided illustration show how multiple motif-redundant footprint calls collapse to a consensus per site, followed by normalization.)
 
 ---
 
