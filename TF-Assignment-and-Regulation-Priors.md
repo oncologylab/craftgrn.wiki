@@ -1,10 +1,13 @@
 > Map transcription factors (TFs) to **their** footprints and expand them into **TF→enhancer→gene** priors using GeneHancer, TSS proximity, or Hi‑C contacts. This page documents two tightly linked modules:
 >
 > 1) `map_tf_to_footprints()` — assign regulators by correlating **footprint scores** with **TF RNA** across matched samples.  
+
+![TF assignment by footprint–TF correlation](https://github.com/oncologylab/episcope/raw/main/figures/correlate_atac_to_gene.png)
+
 > 2) `build_regulation_priors()` — generate TF→gene candidate edges from **GeneHancer**, **TSS ±window**, or **Hi‑C** (optionally snapped to ATAC peaks and gated by TF footprints).
 
 
-![TF assignment by footprint–TF correlation](https://github.com/oncologylab/episcope/raw/main/figures/map_tf_to_footprints.png)
+![TF assignment by footprint–TF correlation](https://github.com/oncologylab/episcope/raw/main/figures/correlate_fp_to_gene.png)
 
 This schematic shows how motif‑family footprints are correlated with TF mRNA across individuals; strong, significant correlations (R≫0; FDR<0.05) identify the **active regulator** for each footprint, which is then projected to target genes through regulation priors.
 
