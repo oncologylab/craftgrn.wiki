@@ -1,5 +1,3 @@
-# TF Assignment and Regulation Priors
-
 > Map transcription factors (TFs) to **their** footprints and expand them into **TF→enhancer→gene** priors using GeneHancer, TSS proximity, or Hi‑C contacts. This page documents two tightly linked modules:
 >
 > 1) `map_tf_to_footprints()` — assign regulators by correlating **footprint scores** with **TF RNA** across matched samples.  
