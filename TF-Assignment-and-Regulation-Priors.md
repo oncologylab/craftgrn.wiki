@@ -3,13 +3,11 @@
 > 1) `map_tf_to_footprints()` — assign regulators by correlating **footprint scores** with **TF RNA** across matched samples.  
 > 2) `build_regulation_priors()` — generate TF→gene candidate edges from **GeneHancer**, **TSS ±window**, or **Hi‑C** (optionally snapped to ATAC peaks and gated by TF footprints).
 
----
 
 ![TF assignment by footprint–TF correlation](https://github.com/oncologylab/episcope/raw/main/figures/map_tf_to_footprints.png)
 
 This schematic shows how motif‑family footprints are correlated with TF mRNA across individuals; strong, significant correlations (R≫0; FDR<0.05) identify the **active regulator** for each footprint, which is then projected to target genes through regulation priors.
 
----
 
 ## Pre‑requisites and compatibility
 
