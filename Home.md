@@ -210,4 +210,4 @@ refined2 <- correlate_fp_to_gene(refined1, fp$fp_score, rna_table)
 
 ---
 
-**Last updated:** 2025-10-30 · Maintainer: Yaoxiang Li (oncologylab)
+**Last updated:** 2025-10-30 · Maintainer: Yaoxiang Li
