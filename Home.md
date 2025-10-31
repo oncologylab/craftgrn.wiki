@@ -9,7 +9,7 @@ Welcome to the episcope wiki!
 
 
 ```markdown
-![Footprint alignment and correction workflow](figures/footprint-alignment.png)
+![Footprint alignment and correction workflow](https://github.com/oncologylab/episcope/blob/main/figures/footprint-alignment.png)
 ```
 
 (Use the provided illustration to show how multiple motif-redundant footprint calls collapse to a consensus per site, followed by normalization.)
