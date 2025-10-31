@@ -6,7 +6,7 @@ Welcome to the episcope wiki!
 ---
 
 ## Figure
-
+![alt](![Footprint alignment and correction workflow](https://github.com/oncologylab/episcope/blob/main/figures/footprint-alignment.png))
 
 ```markdown
 ![Footprint alignment and correction workflow](https://github.com/oncologylab/episcope/blob/main/figures/footprint-alignment.png)
