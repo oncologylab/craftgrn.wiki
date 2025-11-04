@@ -20,7 +20,7 @@
 
 ## Inputs
 
-### Supported sources (mainstream only)
+### Supported sources
 
 - **fp-tools** (recommended): <https://github.com/oncologylab/fptools>  
   - native outputs of `fp_tools` (corrected score bigWigs summarized on motif/peak sets)
