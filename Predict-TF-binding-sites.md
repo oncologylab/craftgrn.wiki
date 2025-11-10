@@ -1,130 +1,188 @@
-> **Goal.** Import footprint scores and annotations from mainstream pipelines (fp-tools, TOBIAS), harmonize identifiers, **align motif-redundant footprints to consensus sites**, and apply footprint **signal correction + peak-wise quantile normalization** to prepare inputs for episcope’s ATAC–RNA GRN pipeline.
+# episcope: Footprints → Alignment/Normalization → TF→Enhancer→Gene Mapping
 
+This page documents the **exact footprint workflow** used in *episcope*:
+1) **Load** per‑motif footprint scores/bound flags/annotations from **fp‑tools** or **TOBIAS**.  
+2) **Align** motif‑redundant footprints to **consensus sites** within ATAC peaks.  
+3) **Quantile‑normalize** footprint scores peak‑wise across matched samples.  
+4) **Map TFs to footprints** by TF‑RNA vs footprint‑score correlation and expand to **TF→enhancer→gene** priors.
 
-![Footprint alignment and correction workflow](https://github.com/oncologylab/episcope/blob/main/figures/footprint-alignment.png)
+> **Why this matters.** Multiple motif family members often call the **same physical footprint**. Collapsing to consensus IDs prevents double‑counting, stabilizes correlation estimates, and yields cleaner GRN edges.
 
-(the provided illustration show how multiple motif-redundant footprint calls collapse to a consensus per site, followed by normalization.)
+---
+
+## Contents
+- [What this module does](#what-this-module-does)
+- [Supported input sources](#supported-input-sources)
+- [Required on‑disk files (per motif)](#required-on-disk-files-per-motif)
+- [Quick start (exact pipeline)](#quick-start-exact-pipeline)
+- [Outputs](#outputs)
+- [Alignment logic](#alignment-logic)
+- [Quantile normalization (`qn_footprints`)](#quantile-normalization-qn_footprints)
+- [Map TFs to footprints (correlation route)](#map-tfs-to-footprints-correlation-route)
+- [Recommended parameters](#recommended-parameters)
+- [Quality checks](#quality-checks)
+- [Common issues](#common-issues)
+- [API surface](#api-surface)
+- [Changelog](#changelog)
 
 ---
 
 ## What this module does
 
-1. **Ingest** footprint *scores*, *bound flags*, and *annotations* exported by **fp-tools** or **TOBIAS** (see supported formats below).
-2. **Validate & harmonize** column names and required fields; map legacy columns to episcope’s schema.
-3. **Align motif-redundant footprints** to a **consensus footprint ID** per site (within each ATAC peak), using similarity of score vectors and a small genomic tolerance around the signal midpoint.
-4. **Broadcast aligned IDs** back to all tables so that `fp_score`, `fp_bound`, and `fp_annotation` stay row-synchronized.
-5. **Correct footprint intensities** (depth/bias) and **quantile-normalize by unique `peak_ID`**, then broadcast normalized values to all duplicate rows.
-6. Emit tidy, analysis-ready tibbles for downstream TF assignment, prior building, and GRN construction.
+![Footprint alignment workflow](https://github.com/oncologylab/episcope/blob/main/figures/footprint-alignment.png)
+
+1. **Stream & ingest** `_overview.txt` outputs from **TOBIAS** or pre‑summarized outputs from **fp‑tools** across **all samples** and **all motifs**, writing **per‑motif CSV triplets**:
+   - `<motif>_score.csv` (numeric scores), `<motif>_bound.csv` (0/1 flags), `<motif>_annotation.csv` (fp↔ATAC mapping + motif name).  
+   - Function: `load_footprints()` → **manifest** (one row per motif with paths).  
+2. **(Optional) Clean up** leading underscores in motif names and fix path/name inconsistencies.  
+   - Functions: `fp_manifest_trim()`, `fp_manifest_trim_annots()`.  
+3. **Align motif‑redundant footprints to consensus sites** within each ATAC peak using **rounded score signatures**, **midpoint tolerance**, and **signature match fraction**.  
+   - Function: `align_footprints()` → `fp_score`, `fp_bound`, `fp_annotation`, `id_map`.  
+4. **Quantile‑normalize by unique `peak_ID`** and broadcast back to duplicates while preserving row order.  
+   - Function: `qn_footprints()`.  
+5. **Save aligned/normalized results** back to per‑motif CSVs and return a manifest for downstream GRN.  
+   - Function: `save_footprints()`.
+
+> **Note.** Separate bias/depth correction is not performed here; we standardize via **quantile normalization** after alignment. If you already corrected footprints upstream (e.g., **fp‑tools**), this remains compatible.
 
 ---
 
-## Inputs
+## Supported input sources
 
-### Supported sources
+- **fp‑tools** (recommended): native motif/peak‑level summaries are ingested directly.  
+- **TOBIAS** (backward compatible): uses `*_overview.txt` tables from `ScoreBigwig`/`BINDetect`.
 
-- **fp-tools** (recommended): <https://github.com/oncologylab/fptools>  
-  - native outputs of `fp_tools` (corrected score bigWigs summarized on motif/peak sets)
-- **TOBIAS** (backward compatible): <https://github.com/loosolab/TOBIAS>  
-  - `ScoreBigwig` / `BINDetect` derived tables
+Arbitrary/custom formats are **not** supported; convert to the above first.
 
-> **Note.** Arbitrary/custom formats are not supported here. Convert to one of the two sources above.
+---
 
-### Required files (per motif database)
+## Required on‑disk files (per motif)
 
-- **Footprint score table** (`fp_score`):  
-  - columns: `peak_ID`, then one column per sample (numeric)
-- **Footprint bound table** (`fp_bound`):  
-  - columns: `peak_ID`, then one column per sample (integer 0/1)
-- **Footprint annotation table** (`fp_annotation`):  
-  - columns (min): `fp_peak`, `atac_peak`, `motifs` (or equivalent legacy names)  
-  - property: **1:1 mapping** of `fp_peak` → `atac_peak`
-- (Optional) **Manifest** with file paths and counts per motif (used by the alignment step)
+The loader writes three CSVs per motif:
 
-### Required consistency
+- **Score** — `<motif>_score.csv`  
+  Columns: `peak_ID`, then one column per **ATAC sample** (numeric).  
+- **Bound** — `<motif>_bound.csv`  
+  Columns: `peak_ID`, then one column per **ATAC sample** (integer 0/1).  
+- **Annotation** — `<motif>_annotation.csv`  
+  Columns: `fp_peak`, `atac_peak`, `motifs`. Must be a **1:1** mapping `fp_peak → atac_peak`.
 
-- Sample columns must be present and consistently named across `fp_score` / `fp_bound`.  
-- Each `fp_peak` must map to exactly one `atac_peak` (enforced during alignment).  
-- Genomic coordinates must be parsable from `peak_ID` as `chr:start-end` (common for both fp-tools and TOBIAS exports).
+These are produced by `load_footprints()` and consumed downstream.
+
+---
+
+## Quick start (exact pipeline)
+
+```r
+# Step 1 — Stream per‑motif score/bound/annotation CSVs
+fp_manifest <- load_footprints(
+  root_dir   = "/data/homes/cy232/cutntag/humanPDAC/Nutrients_basal/TOBIAS_merged_peaks",
+  db_name    = "JASPAR2024",
+  out_dir    = "/data/homes/yl814/episcope_test/nutrient_stress/fp_jaspar2024",
+  n_workers  = 20,
+  verbose    = TRUE
+)
+readr::write_csv(fp_manifest, "/data/homes/yl814/episcope_test/nutrient_stress/fp_jaspar2024_manifest.csv")
+fp_manifest <- readr::read_csv("/data/homes/yl814/episcope_test/nutrient_stress/fp_jaspar2024_manifest.csv")
+
+# Step 1b — Normalize motif names & annotation files (optional but recommended)
+fp_manifest <- fp_manifest_trim(fp_manifest)  # may rename files on disk
+summary_tbl <- fp_manifest_trim_annots(fp_manifest, n_workers = 18, verbose = TRUE)
+
+# Step 2 — Align motif‑redundant footprints to consensus IDs
+options(future.globals.maxSize = 32 * 1024^3)
+fp_aligned <- align_footprints(
+  fp_filtered_manifest = fp_manifest,
+  mid_slop        = 10L,  # midpoint tolerance (bp)
+  round_digits    = 1L,   # round scores before comparing vectors
+  score_match_pct = 0.8   # fraction of sample columns that must match
+)
+
+# Step 3 — Quantile normalize by unique peak_ID (tie‑aware), then save as per‑motif CSVs
+fp_aligned_normalized <- fp_aligned
+fp_aligned_normalized$fp_score <- qn_footprints(fp_aligned_normalized$fp_score, id_col = "peak_ID")
+readr::write_csv(fp_aligned_normalized$fp_score, "/data/homes/yl814/episcope_test/nutrient_stress/fp_jaspar2024/fp_scores_qn_jaspar2024.csv")
+
+fp_aligned_normalized_manifest <- save_footprints(
+  fp_aligned_normalized,
+  out_dir = "/data/homes/yl814/episcope_test/nutrient_stress/fp_jaspar2024/fp_aligned_normalized_jaspar2024"
+)
+readr::write_csv(fp_aligned_normalized_manifest, "/data/homes/yl814/episcope_test/nutrient_stress/fp_jaspar2024/fp_aligned_normalized_manifest_jaspar2024.csv")
+```
 
 ---
 
 ## Outputs
 
-`load_footprints()` returns a list of tibbles:
+### From `load_footprints()`
+A **manifest tibble** with one row per motif and the paths to the three CSVs:  
+`motif, n_peaks, score, bound, annot`.
 
-- `fp_score` — footprint scores, **aligned & normalized**, one row per consensus `peak_ID`
-- `fp_bound` — footprint bound flags (0/1), aligned to the same `peak_ID` set
-- `fp_annotation` — original annotation table (row order preserved), with updated `fp_peak`
-- `id_map` — mapping of legacy → consensus IDs with group sizes and `atac_peak`
+### From `align_footprints()`
+A **list** with synchronized tables (aligned to `fp_annotation` row order):
+- `fp_score` — scores with **consensus** `peak_ID`s (one row per `fp_annotation` entry).  
+- `fp_bound` — bound flags aligned to the same `peak_ID` set.  
+- `fp_annotation` — original annotation with updated `fp_peak` (consensus) and a backup `fp_peak_bak`.  
+- `id_map` — mapping of legacy → consensus IDs, group sizes, and `atac_peak`.
 
-All outputs are row-synchronized according to `fp_annotation` to ensure consistent joins downstream.
-
----
-
-## Quick start (typical use)
-
-```r
-library(episcope)
-
-fp <- load_footprints(
-  score_path      = "inst/extdata/fp/score_table.csv.gz",
-  bound_path      = "inst/extdata/fp/bound_table.csv.gz",
-  annot_path      = "inst/extdata/fp/annotation_table.csv.gz",
-  source          = c("fptools", "tobias"),   # choose one
-  align           = TRUE,                     # run motif-redundant alignment
-  correct_signal  = TRUE,                     # run bias/depth correction
-  quantile_norm   = TRUE,                     # unique-peak quantile normalization
-  mid_slop        = 10L,                      # bp tolerance around midpoint
-  round_digits    = 1L,                       # signature rounding for score vectors
-  score_match_pct = 0.80,                     # fraction of sample-columns that must match
-  tie_method      = c("average","first")      # for quantile normalization
-)
-
-# Access tables
-fp$fp_score
-fp$fp_bound
-fp$fp_annotation
-fp$id_map
-```
+### From `save_footprints()`
+A **manifest** pointing to per‑motif CSVs emitted from the aligned/normalized triplet:  
+`motif, n_rows, score, bound, annot`.
 
 ---
 
-## Detailed workflow
+## Alignment logic
 
-### 1) Ingestion & schema harmonization
+**Goal:** collapse redundant motif hits over the same physical footprint.
 
-- Detect source (`fptools` vs `tobias`) and remap legacy columns to:
-  - `fp_score`: `peak_ID`, `<sample_1>`, `<sample_2>`, …
-  - `fp_bound`: `peak_ID`, `<sample_1>`, `<sample_2>`, …
-  - `fp_annotation`: `fp_peak`, `atac_peak`, `motifs`
-- Coerce types: scores to `numeric`, bound flags to `integer`.
+1. **Signature** — Round each sample’s footprint score to `round_digits` and treat the vector as a signature.  
+2. **Similarity** — Within each **ATAC peak** (and chromosome), group rows whose signature vectors match in at least **`score_match_pct`** of samples.  
+3. **Spatial tolerance** — Merge rows whose midpoints fall within **`mid_slop`** bp into a connected component.  
+4. **Consensus coordinates** — For each component, compute the union interval and assign a **new `peak_ID`** (`chr:new_start-new_end`).  
+5. **Rewrite IDs** — Broadcast the consensus `peak_ID` to `fp_score$peak_ID`, `fp_bound$peak_ID`, and `fp_annotation$fp_peak`.  
+6. **Synchronize** — Re‑index `fp_score`/`fp_bound` **exactly** to the row order of `fp_annotation`.
 
-### 2) Motif-redundant alignment → **consensus footprints**
+**Sanity checks**
 
-Many motifs (subfamilies/variants) are scored over the **same physical footprint**.  
-We collapse those to a single **consensus `peak_ID`** per site by:
+- Enforce **1:1** `fp_peak → atac_peak` in `fp_annotation` (error if violated).  
+- No duplicated consensus `peak_ID` in returned `fp_score` / `fp_bound`.  
+- Identical row counts/order across all three tables.
 
-- Rounding each sample’s score (e.g., to **1 decimal**) to form a *signature* vector.
-- Within each **ATAC peak** (and chromosome), grouping footprint rows whose signature vectors match in at least **`score_match_pct`** of samples (e.g., **80%**).
-- Merging rows whose midpoints fall within **`mid_slop`** bp into a connected component.
-- Assigning a **new `peak_ID`** (`chr:new_start-new_end`) to the merged component.
+---
 
-**Outputs updated in place:**  
-`fp_score$peak_ID`, `fp_bound$peak_ID`, and `fp_annotation$fp_peak` reflect the consensus ID. `id_map` records old→new mappings and group sizes.
+## Quantile normalization (`qn_footprints`)
 
-> **Sanity checks enforced**  
-> - 1:1 `fp_peak` → `atac_peak` (required)  
-> - synchronized row order among outputs  
-> - no duplicated `peak_ID` after merge
+- Build a **reference** from **unique `peak_ID`s only** (first occurrence).  
+- Map each sample’s values to the reference via rank mapping; with `tie_method="average"` assign the **mean** of reference values across each tie block.  
+- **Broadcast** normalized unique values back to all duplicated rows while keeping original row order.
 
-### 3) Signal correction and normalization
+---
 
-- **Bias/depth correction** (source-aware) rescales footprint intensities across samples.  
-- **Quantile normalization by unique `peak_ID`** (`quantile_normalize_fp_unique()`):  
-  - Build a reference distribution from **unique peaks** only.  
-  - Map each sample’s values to the reference with **tie-aware** assignment.  
-  - **Broadcast** normalized values back to all rows sharing that `peak_ID`.  
-  - **Row order remains identical** to input annotation.
+## Map TFs to footprints (correlation route)
+
+![TF assignment by footprint–TF correlation](https://github.com/oncologylab/episcope/raw/main/figures/map_tf_to_footprints.png)
+
+Two options, depending on scale:
+
+### A) In‑memory (all motifs at once) — `map_tf_to_footprints()`
+Inputs:  
+- `fp_score` (rows = consensus `peak_ID`, cols = matched ATAC sample IDs)  
+- `rna_table` (rows = genes, cols = matched RNA sample IDs)  
+- `motif_db` (motif‑cluster → TF symbols, dimers as `A::B`)  
+- `tf_list` (candidate TF symbols; often `unique(motif_db$HGNC)`)  
+- `metadata` (optional mapping of RNA↔ATAC IDs if names differ)
+
+Method (per footprint):  
+1. Gather candidate TFs from its motif cluster.  
+2. Correlate footprint score (across samples) vs each candidate TF RNA (Pearson/Spearman).  
+3. Keep pairs passing thresholds (e.g., `p ≤ 0.05`, `r ≥ 0.30` for activators; |r| ≥ 0.30 if allowing repressors).  
+4. Assign the **best TF** by highest |r|; record effect sign (+/−).  
+5. Project footprint to **genes** using chosen prior(s) (GeneHancer ELITE, TSS window, Hi‑C), creating TF→enhancer→gene triplets.
+
+### B) Scalable/streaming — `filter_footprints()` → `tf_corr_footprints()` → `tf_corr_footprints_filter()`
+Use when motif sets are large and per‑motif triplets are preferred. The functions iterate motif‑by‑motif using the manifest written by `load_footprints()` / `save_footprints()`.
+
+> Downstream GRN construction can then enforce directionality and combine with differential ATAC/RNA to score edges (e.g., your **GRN_ELITE_PANC_HIGHCORR** mode).
 
 ---
 
@@ -132,79 +190,45 @@ We collapse those to a single **consensus `peak_ID`** per site by:
 
 | Parameter | Default | Notes |
 |---|---:|---|
-| `source` | `"fptools"` | Use `"tobias"` for TOBIAS exports. |
-| `align` | `TRUE` | Turn off only for debugging. |
-| `correct_signal` | `TRUE` | Performs bias/depth normalization before quantile step. |
-| `quantile_norm` | `TRUE` | Recommended for multi-sample panels. |
-| `mid_slop` | `10L` | bp tolerance for merging within a peak; 5–20 is typical. |
-| `round_digits` | `1L` | Affects signature sensitivity; 0–2 commonly used. |
-| `score_match_pct` | `0.80` | Stricter (0.9–1.0) reduces merges; looser (0.6–0.7) increases. |
-| `tie_method` | `"average"` | `"first"` is faster but less stable across ties. |
+| `mid_slop` | `10L` | 5–20 bp typical merging tolerance. |
+| `round_digits` | `1L` | 0–2 common; higher = fewer merges. |
+| `score_match_pct` | `0.80` | 0.9–1.0 stricter; 0.6–0.7 looser. |
+| TF–RNA corr `p` | `≤ 0.05` | Benjamini–Hochberg FDR correction recommended. |
+| TF–RNA corr `|r|` | `≥ 0.30` | Use `r ≥ 0.30` for activators; `|r| ≥ 0.30` if allowing repressors. |
+
+> Thresholds can be externalized to a YAML config and read by your `episcope_config.R` loader.
 
 ---
 
-## Minimal example (fp-tools)
+## Quality checks
 
-```r
-fp <- load_footprints(
-  score_path      = "fp_filtered/CEBPB_score.csv.gz",
-  bound_path      = "fp_filtered/CEBPB_bound.csv.gz",
-  annot_path      = "fp_filtered/CEBPB_annot.csv.gz",
-  source          = "fptools",
-  align           = TRUE,
-  correct_signal  = TRUE,
-  quantile_norm   = TRUE
-)
-
-# Ready for TF mapping and prior building:
-tf_map   <- map_tf_to_footprints(fp$fp_score, rna_table)
-priors   <- build_regulation_priors(method = "genehancer")
-refined1 <- correlate_atac_to_gene(priors, atac_score, rna_table)
-refined2 <- correlate_fp_to_gene(refined1, fp$fp_score, rna_table)
-```
-
----
-
-## Output contracts (downstream expectations)
-
-- `fp$fp_score$peak_ID` = `fp$fp_bound$peak_ID` = `fp$fp_annotation$fp_peak` (identical order & length).
-- Sample columns in `fp_score`/`fp_bound` **exactly** match episcope’s internal sample IDs used by ATAC/RNA tables.
-- No duplicated `peak_ID` rows in `fp_score` / `fp_bound` after alignment.
-
----
-
-## Quality checks & diagnostics
-
-- **Merging rate:** fraction of original footprint rows that were merged → inspect `id_map$group_size` distribution.
-- **1:1 mapping:** assert no `fp_annotation$fp_peak` maps to multiple `atac_peak`.
-- **Normalization effect:** per-sample quantiles before/after; variance stabilized across samples.
-- **Edge cases:** peaks with extremely sparse signal may form singletons (allowed).
-
----
-
-## Performance & parallelization
-
-- Alignment uses **per-peak** grouping and can parallelize across peaks.  
-- Favor **multicore** on Linux; `multisession` on macOS/Windows.  
-- Memory scales with *rows × samples*; enable chunking for very large panels.
+- **Merging rate** — inspect `fp_aligned$id_map$group_size`.  
+- **1:1 mapping** — confirm no `fp_annotation$fp_peak` maps to multiple `atac_peak`.  
+- **Normalization effect** — compare per‑sample quantiles before vs after QN.  
+- **Sample match** — verify RNA↔ATAC ID mapping used in correlations.  
+- **Reproducibility** — manifests written to disk allow exact re‑runs.
 
 ---
 
 ## Common issues
 
-- **“No sample columns detected”** → verify your score/bound tables have numeric columns beyond `peak_ID`.  
-- **“Multiple atac_peak per fp_peak”** → fix annotation export; episcope requires 1:1 mapping.  
-- **“Mismatched sample names”** → ensure ATAC/RNA sample IDs match episcope’s metadata mapping before loading.
+- **“No sample columns detected.”** Ensure score/bound CSVs have columns beyond the key.  
+- **“Multiple `atac_peak` per `fp_peak`.”** Fix the annotation export; module requires 1:1.  
+- **“Mismatched sample names.”** ATAC sample IDs must match IDs used by RNA/metadata.  
+- **Very sparse peaks.** Will remain singletons; allowed.
 
 ---
 
-## See also
+## API surface
 
-- [`map_tf_to_footprints`](../map_tf_to_footprints) — correlate footprint scores to TF expression for regulator assignment  
-- [`build_regulation_priors`](../build_regulation_priors) — GeneHancer / TSS ±30 kb / Hi-C prior graphs  
-- [`correlate_atac_to_gene`](../correlate_atac_to_gene) & [`correlate_fp_to_gene`](../correlate_fp_to_gene) — correlation refinement  
-- [`plot_*`](../plot_tf_network) — TF/topic pairwise & delta visualizations
+- `load_footprints()` → manifest (per‑motif CSV triplets)  
+- `fp_manifest_trim()` / `fp_manifest_trim_annots()` → optional clean‑ups  
+- `align_footprints()` → aligned `fp_score`/`fp_bound`/`fp_annotation` + `id_map`  
+- `qn_footprints()` → peak‑wise quantile normalization  
+- `save_footprints()` → write aligned/normalized per‑motif CSVs + manifest  
+- `map_tf_to_footprints()` / `filter_footprints()` / `tf_corr_footprints()` / `tf_corr_footprints_filter()` → TF assignment routes
 
 ---
 
-**Last updated:** 2025-10-30 · Maintainer: Yaoxiang Li
+## Changelog
+- **2025‑11‑10** — Unified loader + alignment + QN + TF mapping into a single Wiki page; clarified consensus ID rewriting, tie‑aware QN, and streaming route for large motif sets. Maintainer: Yaoxiang Li.
