@@ -1,4 +1,4 @@
-This page is a **ready-to-run, fully-documented pipeline** that goes from TOBIAS footprint overviews to **TF–expression correlation**, filtering, and **GRN construction** for PDAC nutrient stress data. It includes **complete code** for:
+This page is a **ready-to-run, fully-documented pipeline** that goes from footprint overviews to **TF–expression correlation**, filtering, and **GRN construction** for PDAC nutrient stress data. It includes **complete code** for:
 - Loading & trimming footprint manifests
 - Peak alignment across samples
 - Quantile-normalizing footprint scores
