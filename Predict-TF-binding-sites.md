@@ -63,7 +63,7 @@ These are produced by `load_footprints()` and consumed downstream.
 
 ---
 
-## Quick start (exact pipeline)
+## Quick start
 
 > **Note:** `db` and thresholds can be set via `load_episcope_config()`. If not provided there, define `db <- "jaspar2024"` before running.
 
