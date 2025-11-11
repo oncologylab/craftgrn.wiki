@@ -6,7 +6,7 @@ Construct regulatory priors (GeneHancer ELITE or windowed TSS rules), load ATAC/
 - [What this step does](#what-this-step-does)
 - [Prerequisites](#prerequisites)
 - [Concept](#concept)
-- [Quick start (exact pipeline)](#quick-start-exact-pipeline)
+- [Quick start](#quick-start-exact-pipeline)
 - [Construct regulatory priors](#construct-regulatory-priors)
 - [ATAC–RNA correlation (enhancer→gene gate)](#atacrna-correlation-enhancergene-gate)
 - [Footprint–RNA correlation (tf→gene activity)](#footprintrna-correlation-tfgene-activity)
@@ -59,7 +59,7 @@ For supported enhancer→gene pairs, correlate **footprint scores** for TFs in t
 
 ---
 
-## Quick start (exact pipeline)
+## Quick start
 
 > This chunk starts from the aligned/normalized footprints and builds the working set, priors, and correlations to produce TF–peak–gene triplets. It assumes thresholds come from the loaded config:
 > `threshold_atac_gene_corr_p`, `threshold_atac_gene_corr_abs_r`, `threshold_fp_gene_corr_p`, `threshold_fp_gene_corr_abs_r`.
