@@ -1,1 +1,1 @@
-Welcome to the episcope wiki!
+Welcome to the episcope documentation!
