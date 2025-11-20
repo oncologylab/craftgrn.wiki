@@ -10,7 +10,7 @@ edges** using across‑sample correlations.
 
 ## Concept
 
-### 1) ATAC ↔ RNA (enhancer→gene refinement)
+### 1) ATAC to RNA (enhancer→gene refinement)
 
 ![ATAC to gene correlation](https://github.com/oncologylab/episcope/raw/main/figures/correlate_atac_to_gene.png)
 
