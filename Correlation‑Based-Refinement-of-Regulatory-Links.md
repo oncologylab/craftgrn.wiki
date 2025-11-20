@@ -6,6 +6,35 @@ edges** using across‑sample correlations.
 > • **`atac_gene_correlation()`** (alias: `correlate_atac_to_gene()`) — refines enhancer→gene links by correlating **ATAC accessibility** with **RNA expression**.  
 > • **`fp_gene_correlation()`** (alias: `correlate_fp_to_gene()`) — quantifies TF→gene regulatory activity by correlating **footprint scores** with **RNA expression**.
 
+
+- asdfasdfasdfasdfadsfasd
+- asdfasdfasdfasdfadsfasd
+
+1. 1231212
+2. asdfasd
+
+asdfasd*fasd*fasdfadsfasd
+
+
+for example I am calling a function `functionA` to do peak calling
+
+```
+library(ggplot2)
+
+```
+
+# h1
+## h2
+### h3
+
+adsfalsfjkasdljfads
+
+---
+
+---
+
+
+
 ---
 
 ## Concept
