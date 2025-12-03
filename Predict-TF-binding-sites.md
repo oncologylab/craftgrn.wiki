@@ -2,7 +2,7 @@
 
 **Process:** Collapse overlapping/redundant FPs, conduct FP-wise quantile normalization, and perform pairwise correlations between FP scores and TF expression across all samples.
 
-**Output:** Unified raw and normalized FP scores, annotation and status tables across all samples, a subfolder containing full binding probability overviews for all expressed TFs, and *optional* subfolder containing sample-specific predicted TF-binding bed files.
+**Output:** Unified raw and normalized FP scores, annotation, and status tables across all samples, a subfolder containing full binding probability overviews for all expressed TFs, and *optional* subfolder containing sample-specific predicted TF-binding bed files.
 
 ![Footprint alignment workflow](https://github.com/oncologylab/episcope/blob/main/figures/footprint-alignment.png)
 
