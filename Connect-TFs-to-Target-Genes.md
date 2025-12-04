@@ -1,4 +1,4 @@
-**Input:** A normalized RNAseq count table; a meta table; *optional* ATAC or ChIPseq or CUT&Tag or CUT&Run peak table (single or combined); *optional* a loop file from a 3D chromatin-interaction assay.
+**Input:** A normalized RNAseq count table; a meta table; *optional* binding probability overviews for all expressed TFs from previous step, ATAC or ChIPseq or CUT&Tag or CUT&Run peak table (single or combined); *optional* a loop file from a 3D chromatin-interaction assay.
 
 **Process:** Link predicted or user-provied TFBS to candidate target genes using GeneHancer database or user-defined genomic distance or user-provided 3D loop file, compute regulatory probabilities of TF-gene pairs.
 
