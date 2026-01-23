@@ -1,100 +1,95 @@
-This quick-start guide shows how to compute cond1 - cond2 differential TF->gene links, filter by multi-evidence rules, annotate topics with LDA, and rank master TFs.
+# Differential GRN analysis and topic modeling
+
+This page documents Step 3 of the current pipeline: computing per-condition
+contrasts, filtering delta links, and running topic analysis.
 
 ---
 
-## TL;DR (single contrast)
+## What this step does
+1. Build per-condition contrasts from `step2_per_condition_index.csv`.
+2. Compute delta links for each contrast.
+3. Filter delta links with expression and delta thresholds.
+4. Run topic modeling on filtered delta links (optional).
 
+---
+
+## Quick start
 ```r
-# Inputs: two per-condition link CSVs with columns:
-# tf, gene_key, peak_id, link_score, link_sign (+/-), optional: fp_bed_score, tf_expr, gene_expr, r_gene, r_tf
+step2_out_dir <- file.path(base_dir, "connect_tf_target_genes")
 
-delta <- episcope::compare_links_two_conditions(
-  "cond1_links.csv", "cond2_links.csv",
-  cond1_name = "stress", cond2_name = "ctrl",
-  clean_names = FALSE, dedupe = TRUE, sign_policy = "error", pseudocount = 1
+step2_specs <- build_cellwise_contrasts_from_index(
+  index_csv = file.path(step2_out_dir, "step2_per_condition_index.csv"),
+  out_dir = step2_out_dir,
+  prefix = "step2",
+  ctrl_tag = "10_FBS",
+  clean_names = FALSE
 )
 
-filtered <- episcope::filter_links_deltas(
-  delta,
-  gene_expr_min = 4, tf_expr_min = 4, fp_min = 4, link_min = 2, abs_delta_min = 2,
-  apply_de_gene = TRUE, de_gene_log2_abs_min = 1,
-  enforce_link_expr_sign = TRUE, expr_dir_col = "log2FC_gene_expr"
+delta_link <- 1
+regulated_genes <- 1.5
+
+run_links_deltas_driver(
+  specs = step2_specs,
+  clean_names = FALSE,
+  parallel = TRUE,
+  restrict_to_active_both = FALSE,
+  edge_change_min = delta_link,
+  keep_all_cols = TRUE
 )
 
-annotated <- episcope::annotate_links_with_lda_topic(
-  filtered, K = 20, which = "abs", min_df = 2, gamma_cutoff = 0.2, seed = 1
-)
+step2_delta_csvs <- list.files(step2_out_dir, "_delta_links.csv", full.names = TRUE)
+step2_de_gene_log2_abs_min <- if (regulated_genes == 1.5) 0.585 else if (regulated_genes == 2) 1 else NA_real_
 
-summary <- episcope::summarize_lda_annotations(
-  annotated, edge_filter_min = 2, use_tf_r_weight = TRUE
+step2_bulk <- episcope::filter_links_deltas_bulk(
+  step2_delta_csvs,
+  gene_expr_min = threshold_gene_expr,
+  tf_expr_min = threshold_tf_expr,
+  fp_min = threshold_fp_score,
+  link_min = threshold_link_score,
+  abs_delta_min = delta_link,
+  apply_de_gene = TRUE,
+  de_gene_log2_abs_min = step2_de_gene_log2_abs_min,
+  enforce_link_expr_sign = TRUE,
+  expr_dir_col = "log2FC_gene_expr",
+  workers = 20
 )
-
-invisible(episcope::plot_from_summary_bulk(
-  summary_csvs = c("stress_vs_ctrl_delta_links_filtered_lda_K20_summary.csv")
-))
 ```
 
 ---
 
-## Bulk over many contrasts
-
-Make a specs tibble with 1 row per contrast:
-
-```
-cond1_label,cond2_label,cond1_source,cond2_source,cond1_name,cond2_name,out_file
-stress_A,ctrl_A,/path/links_stress_A.csv,/path/links_ctrl_A.csv,stress_A,ctrl_A,/path/stress_A_vs_ctrl_A_delta_links.csv
-```
-
-Then:
-
+## Topic analysis (optional)
 ```r
-invisible(episcope::compare_links_bulk(specs, parallel = TRUE, plan = "multisession", workers = 20))
+utils_path <- file.path("R", "utils_grn_topic_tf_docs_warplda.R")
+source(utils_path)
 
-delta_csvs <- specs$out_file
-bulk_filter <- episcope::filter_links_deltas_bulk(
-  delta_csvs,
-  gene_expr_min = 4, tf_expr_min = 4, fp_min = 4, link_min = 2, abs_delta_min = 2,
-  apply_de_gene = TRUE, de_gene_log2_abs_min = 1,
-  enforce_link_expr_sign = TRUE, expr_dir_col = "log2FC_gene_expr",
-  parallel = TRUE, workers = 20
-)
-filtered_csvs <- bulk_filter$filtered_paths
+delta_links_csv <- list.files(step2_out_dir, "_delta_links\\.csv$", full.names = TRUE)
+edges_all <- load_delta_links_many(delta_links_csv, keep_original = TRUE)
+topic_root <- file.path(base_dir, "topic_models")
 
-lda_out <- episcope::annotate_links_with_lda_topic_bulk(
-  filtered_csvs, K = 20, which = "abs", min_df = 2,
-  gamma_cutoff = 0.2, parallel = TRUE, workers = 20, seed = 1
-)
-annotated_csvs <- lda_out$assigned_paths
+motif_path <- file.path("inst", "extdata", "genome", "JASPAR2024.txt")
+motif_info <- build_tf_cluster_map_from_motif(motif_path)
 
-sum_out <- episcope::summarize_lda_annotations_bulk(
-  annotated_csvs,
-  edge_filter_min = 2, use_tf_r_weight = TRUE,
-  parallel = TRUE, workers = 20
-)
-summary_csvs <- sum_out$summary_paths
+k_grid_default <- c(2:15, 20, 25, 35, 40, 45, 50, 60, 70, 80, 90, 100)
+k_single_map <- list(HPAFII = 12L, Panc1 = 13L, AsPC1 = 10L)
+celllines <- c("AsPC1", "HPAFII", "Panc1")
 
-episcope::plot_from_summary_bulk(
-  summary_csvs,
-  top_tf_per_topic = 20,
-  parallel = TRUE, workers = 20, color_sigma = 2
+run_vae_ctf_multivi(
+  edges_all = edges_all,
+  out_root = topic_root,
+  celllines = celllines,
+  tf_cluster_map = motif_info$tf_cluster_map,
+  tf_exclude = motif_info$tf_exclude,
+  k_grid_default = k_grid_default,
+  k_single_map = k_single_map
 )
+
+run_vae_doc_topic_heatmaps(topic_root)
+run_vae_topic_delta_network_plots(topic_root, step2_out_dir = step2_out_dir)
+run_vae_topic_delta_network_pathway(topic_root)
 ```
 
 ---
 
 ## Outputs
-
-- *_delta_links.csv - differential table (per contrast)
-- *_delta_links_filtered.csv - evidence-filtered edges
-- *_delta_links_filtered_lda_K{K}.csv - LDA-annotated edges
-- *_delta_links_filtered_lda_K{K}_summary.csv - per-topic TF summaries and hub metrics
-- PDFs: _bubble_byExpr_(activate|repress|nocancel).pdf, .tf_hubs(_activate|_repress|_noncancel).pdf
-
----
-
-## Notes
-
-- Sign policy: activator +, repressor -. Summary step is strict about sign consistency.
-- Thresholds: start with gene_expr_min=tf_expr_min=4, fp_min=4, link_min=2, abs_delta_min=2; tune per dataset.
-- DE gate (optional): |log2FC| >= 1 to require gene change consistency.
-- Reproducibility: set seed in LDA; filenames capture K/which/gamma_cutoff.
+- `*_delta_links.csv` and filtered variants
+- Topic model outputs under `topic_models/`
