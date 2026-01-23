@@ -1,55 +1,171 @@
-# episcope wiki
+Episcope - Integrative ATAC-RNA Framework for Condition-Specific Gene Regulatory Networks
+===========================================================================================
 
-This wiki documents the current end-to-end GRN pipeline used in episcope. The
-workflow is modular and can be toggled on or off per run.
+[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg?style=plastic)](https://github.com/oncologylab/episcope)
+[![License](https://img.shields.io/badge/license-MIT-green.svg?style=plastic)](https://github.com/oncologylab/episcope/blob/main/LICENSE)
+[![Bioconductor](https://img.shields.io/badge/install%20via-BiocManager-orange.svg?style=plastic)](https://bioconductor.org)
+[![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg?style=plastic)](https://github.com/oncologylab/episcope/graphs/commit-activity)
+[![publication](https://img.shields.io/badge/Publication-in%20prep-blue.svg?style=plastic)]()
 
-## Pipeline overview
-1. **Setup**: load config, validate paths, initialize motif DB.
-2. **Step 0**: load footprints and build a strict GRN working set.
-3. **Step 1**: predict TF binding sites using FP-TF correlations.
-4. **Step 2**: connect TF-occupied enhancers to target genes and generate
-   per-condition networks.
-5. **Step 3**: differential GRN analysis and topic modeling.
+---
 
-## Pages
-- `Predict-TF-binding-sites`
-- `Connect-TFs-to-Target-Genes`
-- `Build-basal-GRN-&-identify-active-regulatory-edges-per-condition`
-- `Perform-differential-GRN-analysis-&-identify-master-TFs`
-- `Correlation‑Based-Refinement-of-Regulatory-Links`
-- `Interactive-Gene-Regulatory-Network-Visualization`
+## Introduction
 
-## Minimal entrypoint
+**Episcope** is a modular, reproducible framework for building and analyzing **condition-specific gene regulatory networks (GRNs)** from **chromatin accessibility (ATAC)** and **transcriptomic (RNA)** data with footprinting support.
+
+It extends classical ATAC-seq footprinting to **integrative GRN modeling**, enabling users to:
+
+- Load ATAC peak sets, **footprint scores** (from mainstream pipelines), and matched RNA-seq quantifications  
+- Align motif-redundant footprints to consensus sites and **bias-correct** footprint intensity  
+- Correlate TF binding evidence with TF expression to refine footprint→TF assignments  
+- Build **regulatory priors** (GeneHancer, TSS ±30 kb, Hi-C enhancer-promoter)  
+- Infer data-specific **TF→enhancer→gene** networks; perform condition lighting and differential GRN analysis  
+- Visualize topic- and TF-centric subnetworks (pairwise or delta views)-
+- *Perturbation datasets (KO/KD, drug, CRISPRi/a) can be imported and used for **validation** of inferred GRNs*
+
+---
+
+## Installation
+
+Episcope is an R package available on GitHub.
+
+```r
+# Using remotes
+remotes::install_github("oncologylab/episcope")
+
+# or using pak
+pak::pak("oncologylab/episcope")
+```
+
+Dependencies (Bioconductor and CRAN):
+```r
+install.packages(c("visNetwork", "igraph", "ggplot2", "data.table", "BiocManager"))
+BiocManager::install(c("DESeq2", "GenomicRanges", "SummarizedExperiment"))
+```
+
+---
+
+## Usage Overview
+
+Episcope modules are interoperable and can be executed independently or as part of a pipeline.
+
 ```r
 library(episcope)
-load_episcope_config("episcope_grn.yaml")
-source("R/utils_connect_tf_enhancers_to_target_genes.R")
-source("R/utils_config.R")
-source("R/utils_load_footprints_process.R")
-source("R/utils_grn_diff.R")
-source("R/utils_grn_filter.R")
-source("R/utils_grn_pipeline.R")
-validate_config()
-normalize_config_paths()
-motif_init <- init_motif_db(db)
-motif_db <- motif_init$motif_db
-tf_list <- motif_init$tf_list
+
+# Example: build a GRN from matched ATAC-RNA dataset
+fp  <- load_footprints(footprint_bw = "footprints_corrected.bw", peaks_bed = "peaks.bed")
+rna <- load_rna("rna_expression.csv")
+
+fp_aligned   <- align_footprints(fp)
+fp_corrected <- correct_footprints(fp_aligned)
+tf_map       <- map_tf_to_footprints(fp_corrected, rna)
+
+priors   <- build_regulation_priors(method = "genehancer")
+refined1 <- correlate_atac_to_gene(priors, fp, rna)
+refined2 <- correlate_fp_to_gene(refined1)
+
+grn <- build_basal_grn(refined2)
+validate_grn_perturbation(grn, perturb_db = "perturbdb.sqlite")
+
+# Condition lighting and differential analysis
+lit_grn <- light_condition_grn(grn, condition = "GlcLow", replicate_policy = "pooled")
+dgrn    <- compare_grn(grn, condition_a = "Ctrl", condition_b = "Stress")
+dgrn_f  <- filter_grn_diff(dgrn, min_abs_delta = 0.2)
 ```
 
-## Module toggles
-```r
-do_load_footprints_preprocess    <- TRUE
-do_tf_binding_sites_prediction   <- TRUE
-do_tf_to_target_genes_prediction <- TRUE
-do_build_grn                     <- FALSE
-do_differential_grn              <- FALSE
-do_topic_benchmark               <- FALSE
-do_topic_benchmark_sig           <- FALSE
-do_topic_subplot_single          <- FALSE
-do_topic_subplot_bulk            <- FALSE
-do_tf_centric_subplot_single     <- FALSE
-do_tf_centric_subplot_bulk       <- FALSE
-rerun_benchmark                  <- FALSE
-reuse_edge_topics                <- TRUE
-topic_benchmark_tag              <- "per_link"
-```
+---
+
+## Modules Overview
+
+Episcope provides modular functions for each step, from footprint data to condition-specific regulatory networks.
+
+### [**Predict TF binding sites**](https://github.com/oncologylab/episcope/wiki/Predict-TF-binding-sites)
+Stream footprint overviews from TOBIAS/fp-tools, standardize the manifest, align redundant peaks, apply peak-wise quantile normalization, and filter candidates using ATAC/RNA evidence. Outputs a clean, normalized footprint manifest.
+
+### [**Connect TF-occupied enhancers to target genes**](https://github.com/oncologylab/episcope/wiki/Connect-TFs-to-Target-Genes)
+Construct regulatory priors (GeneHancer ELITE or windowed TSS rules), load ATAC/RNA matrices, and refine peak→gene links via ATAC–RNA correlation while quantifying TF activity via footprint–RNA correlation. Produces TF–peak–gene triplets with scores.
+
+### [**Build basal GRN & identify active regulatory edges per condition**](https://github.com/oncologylab/episcope/wiki/Build-basal-GRN-&-identify-active-regulatory-edges-per-condition)
+Assemble a dataset-specific basal network, then “light” (activate) edges per condition using thresholds on TF expression, footprint, and link scores. Generates per-condition link tables and an index for contrasts.
+
+### [**Perform differential GRN analysis & identify master TFs**](https://github.com/oncologylab/episcope/wiki/Perform-differential-GRN-analysis-&-identify-master-TFs)
+Compute stress–control contrasts to obtain Δ(link) scores, filter edges with expression-consistent direction, and run LDA topic modeling across contrasts. Summaries rank topic-level TFs and separate activation vs repression.
+
+### [**Generate interactive Topic & TF regulatory hub subnetworks**](https://github.com/oncologylab/episcope/wiki/Interactive-Gene-Regulatory-Network-Visualization)
+Render Δ-topic and TF-hub subnetworks as self-contained HTML (optional PDFs), encoding Δ(link) in edge color/width and TF/gene expression in node styling. Supports one-off pairs and bulk rendering across many topics.
+
+
+
+<!-- ### [**Predict TF binding sites**](https://github.com/oncologylab/episcope/wiki/Predict-TF-binding-sites)
+- `load_footprints()` imports footprint score tracks and ATAC peaks.  
+  - **Sources supported:** [**fptools**](https://github.com/oncologylab/fptools) and [**TOBIAS**](https://github.com/loosolab/TOBIAS) outputs.  
+- `fp_manifest_trim()` 
+- `fp_manifest_trim_annots()` 
+- `align_footprints()` consolidates motif-redundant footprint calls into consensus sites. *(Per-motif consolidation; **not** cross-sample alignment.)*  
+- `qn_footprints()` performs **peak-wise quantile normalization** of footprint scores.  
+- `save_footprints()` writes the aligned/normalized footprint data for reuse.
+- `filter_footprints()` RNA expression and ATAC peak based footprint filter.
+- `process_motifs_tf_corr_in_parallel()` Correlate footprint with predicted binded TFs RNA expression per motif.
+- `
+
+- `load_rna()` loads RNA-seq quantifications from mainstream tools (STAR+featureCounts counts, Salmon/Kallisto TPM/counts).  
+
+### [**Connect TF-occupied enhancers to target genes**](https://github.com/oncologylab/episcope/wiki/TF-Assignment-and-Regulation-Priors)
+- `map_tf_to_footprints()` correlates footprint signals with TF expression to assign regulators.  
+- `build_regulation_priors()` defines TF-gene edges from **GeneHancer**, **TSS ±30 kb**, or **Hi-C** contact maps.  
+
+### [**Connect TF-occupied enhancers to target genes**](https://github.com/oncologylab/episcope/wiki/Correlation‑Based-Refinement-of-Regulatory-Links)
+- `correlate_atac_to_gene()` refines enhancer-gene links by ATAC-RNA correlation.  
+- `correlate_fp_to_gene()` quantifies TF regulatory activity by correlating footprint scores with gene expression.  
+
+### [**Build basal GRN & identify active regulatory edges per condition**](https://github.com/oncologylab/episcope/wiki/Network-Assembly-Validation-and-Condition-Lighting)
+- `build_basal_grn()` constructs a dataset-specific GRN.  
+- `validate_grn_perturbation()` validates TF-gene links via KO/KD public datasets (SQLite + external perturbation DBs).  
+- `light_condition_grn()` identifies **active regulatory edges** within each condition (replicate pooling or strict replicate consensus).  
+
+### [**Perform differential GRN analysis & identify master TFs**](https://github.com/oncologylab/episcope/wiki/Differential-GRNs-Clustering-Topics-and-Hubs)
+- `compare_grn()` computes differential networks between two conditions.  
+- `filter_grn_diff()` filters differential GRNs by score/correlation/evidence.  
+- `cluster_grn()` groups edges by shared activity patterns (Louvain / hierarchical).  
+- `topic_model_grn()` performs **LDA topic modeling** across GRN edge matrices.  
+- `find_hub_tfs()` ranks TFs by centrality metrics (HITS/degree) within each topic.  
+
+### [**Generate interactive Topic & TF regulatory hub subnetworks**](https://github.com/oncologylab/episcope/wiki/Interactive-Gene-Regulatory-Network-Visualization)
+- `plot_topic_network_pairwise()` - topic-level pairwise visualization (left/right).  
+- `plot_topic_network_delta()` - topic-level **delta** visualization (single-panel).  
+- `plot_tf_network_pairwise()` - TF-centric pairwise visualization (left/right).  
+- `plot_tf_network_delta()` - TF-centric **delta** visualization (single-panel).   -->
+
+---
+
+## Pipelines
+
+episcope supports multiple orchestrated pipelines:
+
+- **Snakemake** - scalable, HPC-optimized  
+- **Nextflow** - reproducible, cloud-ready  
+- **R scripts** - local exploratory runs
+
+👉 https://github.com/oncologylab/episcope_snakemake  
+👉 https://github.com/oncologylab/episcope_nextflow
+
+---
+
+## Help and Documentation
+
+- 📘 Docs https://github.com/oncologylab/episcope/wiki  
+- ❓ FAQ https://github.com/oncologylab/episcope/wiki/FAQ  
+- 🐛 Bug report https://github.com/oncologylab/episcope/issues
+
+---
+
+## How to Cite
+
+Li, Y., Yi, C. *et al.* (in preparation).  
+**Episcope:** Integrative ATAC-RNA framework for condition-specific gene regulatory network analysis.
+
+---
+
+## License
+
+This project is licensed under the [GNU General Public License v3.0](https://github.com/oncologylab/episcope/blob/main/LICENSE.md).
