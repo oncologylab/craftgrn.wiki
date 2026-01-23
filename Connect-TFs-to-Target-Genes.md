@@ -6,13 +6,50 @@ then generating per-condition TF-gene link tables.
 
 ---
 
-## What this step does
-1. Load GeneHancer priors (or windowed TSS priors).
-2. Compute FP-gene correlations (Pearson and Spearman) with caching.
-3. Filter by TF annotation and RNA criteria, then combine methods.
-4. Build a link-status matrix and keep active links.
-5. Recompute correlations on kept links and prepare basal links.
-6. Light links per condition and write outputs to `connect_tf_target_genes/`.
+## Step 2. Connect TFs to Target Genes
+
+**Input:** Normalized RNA-seq count matrix with metadata; TF binding probability
+overviews and gene-expression flag matrix from Step 1; optional ATAC-seq and/or
+ChIP-seq/CUT&Tag/CUT&Run peak tables (single assay or combined); optional 3D
+chromatin interaction loop file.
+
+**Process:** TFBS (predicted from Step 1 or user-supplied) are linked to
+candidate target genes using GeneHancer enhancer-gene mappings (default), or
+user-defined genomic distance constraints, or user-supplied 3D chromatin
+interaction loop file.
+
+In addition, generate a TF->target gene link status matrix across all
+conditions: for a link to be flagged as 1 in a given condition, both the TF
+and target gene must be expressed in that condition, and the corresponding
+FP/peak must be bound in that condition (i.e., `FP_bound = 1` for that
+condition from Step 1).
+
+Filter links based on passing at least in one condition.
+
+Compute pairwise correlations for filtered links between normalized TF FP
+scores (or peak signals if FP scores are not supplied) and candidate target
+gene expression across all conditions using a selectable correlation method
+(Pearson, Spearman, or Kendall, consistent with Step 1 outputs). Compute
+pairwise Pearson correlations between TF and candidate target gene expression
+across all conditions.
+
+Per-condition GRN assembly: For each condition, retain TF->gene links with
+`link_status(condition) = 1` and construct a weighted directed GRN. The edge
+`link_score` is defined as the product of the TF-specific FP/peak-to-target
+gene correlation coefficient (Pearson, Spearman, or Kendall) and the
+corresponding FP score. Optional TF->gene RNA correlations may be retained as
+auxiliary evidence. If multiple FP/peaks support a TF->gene link, optionally
+collapse to TF->gene using a defined aggregator (e.g., max absolute
+`link_score` or GeneHancer-weighted sum) while preserving peak/enhancer
+provenance.
+
+**Output:** (i) a TF->target gene link status matrix produced under
+condition-specific TF/target expression and FP-bound gating, (ii) per condition
+TF->target gene tables containing filtered (based on Step 2 output 1); outputs
+are formatted for direct downstream GRN assembly, differential network
+analysis, and visualization. (iii) (optional) a subfolder containing pathway
+enrichment of predicted targeted genes for selected TFs (enrichR) (one TF per
+table) (mode = "all" or a vector of TFs).
 
 ---
 
