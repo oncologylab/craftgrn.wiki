@@ -46,11 +46,14 @@ dataset <- load_data(
   gene_symbol_col = "HGNC"
 )
 
+# Correlate TF expression with FP scores across samples
 fp_links <- correlate_fp_to_target_genes(
   dataset,
   method = c("pearson", "spearman", "kendall"),
   mode = c("canonical", "all")
 )
+
+# Outputs include FP-bound matrix, gene-expression flags, and TFBS overviews
 ```
 
 ---

@@ -16,8 +16,11 @@ computation, filtering with automatic QC, and topic modeling.
 ```r
 diff_links <- find_differential_links(active_links, qc = TRUE)
 
+# Model selection metrics, then topic modeling
 run_model_selection(diff_links)
 run_topic_model(diff_links)
+
+# Condition-level visualizations
 run_condition_heatmap(diff_links)
 run_condition_pathway(diff_links)
 run_condition_grn_plot(diff_links)

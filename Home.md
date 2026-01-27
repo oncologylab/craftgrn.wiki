@@ -49,38 +49,7 @@ BiocManager::install(c("DESeq2", "GenomicRanges", "SummarizedExperiment"))
 
 Episcope runs as a 3-step pipeline on a combined data object (`dataset`) and
 keeps per-step logic behind two primary functions.
-
-```r
-library(episcope)
-
-# Step 1: load data and correlate FP to target genes
-dataset <- load_data(
-  config = "episcope_grn.yaml",
-  genome = "hg38",              # or "mm10"
-  gene_symbol_col = "HGNC"
-)
-fp_links <- correlate_fp_to_target_genes(
-  dataset,
-  method = c("pearson", "spearman", "kendall"),
-  mode = c("canonical", "all")  # default uses half cores
-)
-
-# Step 2: link TFs to targets and extract active links by condition
-gh_std <- load_genehancer_panc(
-  file.path("inst", "extdata", "GeneHancer_v5.24_elite_panc.csv")
-)
-links <- link_tf_targets(dataset, gh_std = gh_std)
-active_links <- extract_active_links_by_condition(dataset, links, qc = TRUE)
-
-# Step 3: differential GRN analysis and topic modeling
-diff_links <- find_differential_links(active_links, qc = TRUE)
-run_model_selection(diff_links)
-run_topic_model(diff_links)
-run_condition_heatmap(diff_links)
-run_condition_pathway(diff_links)
-run_condition_grn_plot(diff_links)
-run_custom_grn_plot(diff_links)
-```
+Code examples and full pipelines are documented in the Step 1–3 pages below.
 
 ---
 

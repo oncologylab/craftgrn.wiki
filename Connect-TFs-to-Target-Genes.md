@@ -41,8 +41,11 @@ gh_std <- load_genehancer_panc(
   file.path("inst", "extdata", "GeneHancer_v5.24_elite_panc.csv")
 )
 
+# Priors mode (GeneHancer / 30kb / Hi-C) is set in YAML
 links <- link_tf_targets(dataset, gh_std = gh_std)
 active_links <- extract_active_links_by_condition(dataset, links, qc = TRUE)
+
+# Outputs include link-status matrix and per-condition TF->gene tables
 ```
 
 ---
