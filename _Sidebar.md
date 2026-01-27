@@ -1,0 +1,4 @@
+- [Home](Home)
+- [Step 1: Predict TF binding sites](Predict-TF-binding-sites)
+- [Step 2: Connect TFs to Target Genes](Connect-TFs-to-Target-Genes)
+- [Step 3: Differential GRN analysis & identify master TFs](Perform-differential-GRN-analysis-&-identify-master-TFs)
