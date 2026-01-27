@@ -26,7 +26,12 @@ run_custom_grn_plot(diff_links)
 
 ---
 
+## Outputs (summary)
+- differential link tables per contrast
+- filtered links with QC annotations
+- topic model outputs and condition-level visualizations
+
 ## Notes
 - `find_differential_links()` wraps `run_links_deltas_driver()` and
   `filter_links_deltas_bulk()` internally.
-- Topic modeling does not emit a model selection plot by default.
+- `run_model_selection()` computes metrics; plots are optional if enabled.

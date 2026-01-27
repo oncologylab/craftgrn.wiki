@@ -55,7 +55,21 @@ fp_links <- correlate_fp_to_target_genes(
 
 ---
 
+## Key options (YAML)
+- `threshold_gene_expr` (default 10)
+- `threshold_fp_score` (default 2)
+- `corr_methods` (subset of pearson/spearman/kendall)
+- `corr_mode` (canonical/all)
+- `genome` (hg38/mm10)
+
+## Outputs (summary)
+- normalized FP score tables and FP-bound matrix (condition-level)
+- gene-expression flag matrix (condition-level)
+- TF binding probability overviews per method/mode
+- optional condition-specific TFBS BEDs
+
 ## Notes
 - `gene_symbol_col` replaces `hgnc_col` in all interfaces.
 - `peak_ID` does not need to be specified in user code.
 - `min_non_na` is not exposed in the user-facing API.
+- Step 1 only exposes `load_data()` and `correlate_fp_to_target_genes()`.

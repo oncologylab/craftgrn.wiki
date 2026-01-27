@@ -47,6 +47,17 @@ active_links <- extract_active_links_by_condition(dataset, links, qc = TRUE)
 
 ---
 
+## Key options (YAML)
+- `priors_mode`: genehancer | tss_window | hic
+- `tss_window_bp`: 30000
+- `hic_loop_file`: path to 3D loop file (if used)
+
+## Outputs (summary)
+- TF->target link status matrix (condition-level)
+- per-condition TF->target link tables with `link_score`
+- optional enrichment tables (enrichR)
+
 ## Notes
 - Use `dataset` as the combined data object (no `grn_set` in user-facing docs).
 - 30kb window and Hi-C options are set in YAML configuration.
+- Step 2 only exposes `link_tf_targets()` and `extract_active_links_by_condition()`.

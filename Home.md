@@ -54,10 +54,15 @@ keeps per-step logic behind two primary functions.
 library(episcope)
 
 # Step 1: load data and correlate FP to target genes
-dataset <- load_data(config = "episcope_grn.yaml")
+dataset <- load_data(
+  config = "episcope_grn.yaml",
+  genome = "hg38",              # or "mm10"
+  gene_symbol_col = "HGNC"
+)
 fp_links <- correlate_fp_to_target_genes(
   dataset,
-  method = c("pearson", "spearman", "kendall") # default uses half cores
+  method = c("pearson", "spearman", "kendall"),
+  mode = c("canonical", "all")  # default uses half cores
 )
 
 # Step 2: link TFs to targets and extract active links by condition
@@ -68,7 +73,7 @@ links <- link_tf_targets(dataset, gh_std = gh_std)
 active_links <- extract_active_links_by_condition(dataset, links, qc = TRUE)
 
 # Step 3: differential GRN analysis and topic modeling
-diff_links <- find_differential_links(active_links)
+diff_links <- find_differential_links(active_links, qc = TRUE)
 run_model_selection(diff_links)
 run_topic_model(diff_links)
 run_condition_heatmap(diff_links)
