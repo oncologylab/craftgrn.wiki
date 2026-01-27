@@ -57,18 +57,18 @@ Code examples and full pipelines are documented in the Step 1–3 pages below.
 
 Episcope provides 3 steps, each with two primary functions.
 
-### [**Step 1: Predict TF binding sites**](https://github.com/oncologylab/episcope/wiki/Predict-TF-binding-sites)
+### [**Step 1: Predict TF binding sites**](https://github.com/oncologylab/episcope/wiki/Step-1-Predict-TF-binding-sites)
 Alignment uses PWM clusters, genomic location, and FP score similarity; supports
 hg38 and mm10. Step 1 only exposes `load_data()` and
 `correlate_fp_to_target_genes()` (no `peak_ID` specification; defaults to half
 cores; no `min_non_na` parameter shown).
 
-### [**Step 2: Connect TFs to target genes**](https://github.com/oncologylab/episcope/wiki/Connect-TFs-to-Target-Genes)
+### [**Step 2: Connect TFs to target genes**](https://github.com/oncologylab/episcope/wiki/Step-2-Connect-TFs-to-Target-Genes)
 GeneHancer is the default (`load_genehancer_panc()`), with 30kb and Hi-C options
 configured in YAML. Step 2 exposes `link_tf_targets()` and
 `extract_active_links_by_condition()` on the combined `dataset` object.
 
-### [**Step 3: Differential GRN analysis and topic modeling**](https://github.com/oncologylab/episcope/wiki/Perform-differential-GRN-analysis-&-identify-master-TFs)
+### [**Step 3: Differential GRN analysis and topic modeling**](https://github.com/oncologylab/episcope/wiki/Step-3-Perform-differential-GRN-analysis-&-identify-master-TFs)
 `find_differential_links()` wraps differential link computation and bulk
 filtering with automatic QC (`qc = TRUE` by default). Topic analysis uses
 `run_model_selection()`, `run_topic_model()`, `run_condition_heatmap()`,
