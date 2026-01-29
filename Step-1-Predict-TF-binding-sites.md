@@ -1,4 +1,4 @@
-# Step 1: Predict TF binding sites
+# Module 1: Predict TF binding sites
 
 **Input:** A merged ATAC or ChIP-seq or Cut&Tag or Cut&Run peak master table
 containing normalized per-condition signal and overlap matrix; a corresponding
