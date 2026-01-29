@@ -71,15 +71,15 @@ Episcope runs as a 3-module pipeline and each module contains 2-3 primary functi
 ### [**Module 3: Learn regulatory topics & visualize differential GRNs**](https://github.com/oncologylab/episcope/wiki/Step-3-Perform-differential-GRN-analysis-&-identify-master-TFs)
 
 #### **Primary functions**
-- [`find_differential_links()`](link) performs pairwise comparisons and extract differential TF->FP->target links from a user-supplied comparison meta table. 
-- [`train_topic_models()`](link) first constructs per TF-cluster "documents" containing condition- and direction-specific differential TF->FP->target links. It then train **variational autoencoder (VAE)**-based topic models and output model matrixes for each of the user-defined series of ks. 
-- [`extract_regulatory_topics()`](link) computes binarize_gammafit for each topic and link-topic probabilities based on user-defined k, and output condition/topic/direction-specific interactive GRN visualization, pathway enrichments, TF-target clustering heatmap, et al. 
+- [`find_differential_links()`](link) performs pairwise comparisons and extracts differential TF->FP->target links based on a user-supplied comparison meta table. 
+- [`train_topic_models()`](link) constructs **per–TF-cluster “documents”** containing condition- and direction-specific differential TF→FP→target links, then trains **multilayer perception (MLP)** and **variational autoencoder (VAE)**-based topic models and output model matrices for a series of user-defined k values. 
+- [`extract_regulatory_topics()`](link) computes link-topic probabilities and automatically assigns links to topics based on a user-selected k, and generates topic summary plots. 
 
 #### **Auxiliary functions**
 - [`run_per_condition_topic_clustering()`](link) 
 - [`run_per_condition_topic_pathway_enrichment()`](link) 
 - [`build_per_condition_topic_differential_grns()`](link) 
-- [`build_custom_differential_grns()`].
+- [`build_custom_differential_grns()`](link) 
 
 ---
 
