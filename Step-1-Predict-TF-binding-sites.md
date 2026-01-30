@@ -12,10 +12,15 @@
 **Process:** 
 1. Load input data and create a combined multiomic data object for downstream analysis using the[`load_multiomic_data()`](link) function.
 2. Predict TF binding sites (TFBS) using the [`correlate_tf_to_fp()`](link) function. 
+
     2.1. Collapse overlapping/redundant TF motif footprints into non-redundant footprints and assign TF motifs to consensus TF motif clusters. 
+    
     2.2. Generate a binary condition-specific footprint binding flag (bound: 1; unbound: 0) matrix based on `threshold_fp_score` cutoff (default: >=2) specified in the `*.yaml` configuration file. Because footprint scores are computed using merged ATAC peaks, overwrite `FP_binding(FP_peak, condition)` flag to 0 if the corresponding `ATAC_overlap(ATAC_peak, condition) = 0`.
+    
     2.3. Peform cross-condition quantile normalization on collapsed, nonredudant footprints that are flagged as bound in at least one condition.
+    
     2.4. Generate a binary condition-specific gene expression flag matrix based on `threshold_gene_expr` cutoff (default: >=10) specified in the `*.yaml` configuration file.
+    
     2.5. Compute Pearson (linear) and Spearman (rank-based) pairwise associations between filtered TF expression and normalized FP scores (or peak signals if FP scores are not supplied) across all conditions. The **_canonical_** mode restricts correlations to each TF's canonical binding sites. The **_all_** mode computes across all candidate FP loci for each TF.
 
 **Output:** 
