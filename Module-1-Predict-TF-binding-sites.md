@@ -24,11 +24,12 @@
     2.5. Compute Pearson (linear) and Spearman (rank-based) pairwise associations between filtered TF expression and normalized FP scores (or peak signals if FP scores are not supplied) across all conditions. The **_canonical_** mode restricts correlations to each TF's canonical binding sites. The **_all_** mode computes across all candidate FP loci for each TF.
 
 **Output:** 
-1. A collapsed raw footprint score matrix across all conditions
-2. A collapsed filtered_normalized footprint score matrix, a corresponding footprint binding flag matrix, and a corresponding annotation table across all conditions
-3. A TF motif cluster assignment table
-4. A gene expression flag matrix 
-5. A folder containing binding probability overview for each TF across all conditions (canonical or all mode)
+1. A combined multiomic data object containing normalized signal and flag matrices and annotations that can be called for downstream analysis
+2. A collapsed raw footprint score matrix across all conditions and a pdf containing summary statistic plots of the footprint merge 
+3. A collapsed filtered_normalized footprint score matrix, a corresponding footprint binding flag matrix, a corresponding annotation table across all conditions, and a pdf containing summary statistic plots for normalization and total bound footprints per condition
+4. A TF motif cluster assignment table and a pdf showing motif and motif cluster similarities
+5. A gene expression flag matrix and a pdf containing summary statistic plot comparing total expressed genes per condition
+6. A folder containing binding probability overview for each TF across all conditions (canonical or all mode), a summary table of the total predicted numbers of binding sites per TF for each condition, and a pdf containing summary correlation statistic plots
 
 ---
 
