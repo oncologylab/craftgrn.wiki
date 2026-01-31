@@ -46,7 +46,7 @@ BiocManager::install(c("DESeq2", "GenomicRanges", "SummarizedExperiment"))
 
 ## Usage Overview
 
-Episcope runs as a 3-module pipeline and each module contains 2-3 primary functions and optional auxiliary functions:
+Episcope runs as a 3-module pipeline and each module contains 2-4 primary functions and optional auxiliary functions:
 
 ### [**Module 1: Predict TF binding sites**](https://github.com/oncologylab/episcope/wiki/Module-1:-Predict-TF-binding-sites)
 
@@ -74,11 +74,11 @@ Episcope runs as a 3-module pipeline and each module contains 2-3 primary functi
 - [`find_differential_links()`](link) performs pairwise comparisons and extracts differential TF->FP->target links based on a user-supplied comparison metadata table. 
 - [`train_topic_models()`](link) constructs **per–TF-cluster “documents”** containing condition- and direction-specific differential TF→FP→target links, then trains **multilayer perception (MLP)** and **variational autoencoder (VAE)**-based topic models and output model matrices for a series of user-defined k values. 
 - [`extract_regulatory_topics()`](link) computes link-topic probabilities and automatically assigns links to topics based on a user-selected k, and generates topic summary plots. 
+- [`build_per_condition_topic_differential_grns()`](link) produces interactive visualizations of differential GRNs per condition and per topic.
 
 #### **Auxiliary functions**
 - [`run_per_condition_topic_clustering()`](link) 
 - [`run_per_condition_topic_pathway_enrichment()`](link) 
-- [`build_per_condition_topic_differential_grns()`](link) 
 - [`build_custom_differential_grns()`](link) 
 
 ---

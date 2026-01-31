@@ -1,40 +1,51 @@
 ## Overview (Module 3)
-
-This page documents Step 3 of the current pipeline: differential link
-computation, filtering with automatic QC, and topic modeling.
-
 ---
 
-## What this step does
-1. Compute differential links across conditions with `find_differential_links()`.
-2. Apply filtering and QC (default `qc = TRUE`).
-3. Run topic modeling and generate condition-level plots.
+### **Input:**
+
+- Per-condition link summary matrices from Module 2
+- A metadata table specifying pairwise comparisons to be computed
+
+### **Process:**
+
+1. Compute differential links between specified conditions using the `find_differential_links()` function.
+2. Construct regulatory “documents” and train "topic" models using the `train_topic_models()` function.
+3. Extract regulatory topics and generate topic summary plots using the `extract_regulatory_topics()` function.
+4. Produces interactive per-condition and per-topic differential GRN visualizations using the `build_per_condition_topic_differential_grns()` function.
+
+### **Output:**
+
+- A directory containing differential link tables for each comparison.
+- A weighed `doc_term` matrix combining normalized RNA and footprint data.
+- A directory containing topic model outputs and model metrics.
+- A directory containing link-topic statistics, assignments, and QC plots.
+- A directory containing condition- and topic-level differential GRN visualizations.
 
 ---
 
 ## Quick start (Module 3)
 ```r
-diff_links <- find_differential_links(active_links, qc = TRUE)
 
-# Model selection metrics, then topic modeling
-run_model_selection(diff_links)
-run_topic_model(diff_links)
+# Compare and extract differential TF->FP->target links
+diff_links <- find_differential_links(
+  config = "episcope_grn.yaml",
+  compar = "episcope_comparisons.csv", 
+  qc = TRUE
+  )
 
-# Condition-level visualizations
-run_condition_heatmap(diff_links)
-run_condition_pathway(diff_links)
-run_condition_grn_plot(diff_links)
-run_custom_grn_plot(diff_links)
+# Train topic models & output model metrics by k values
+train_topic_models(diff_links)
+
+# Assign links to topics based on link-topic probabilities using user-selected k
+extract_regulatory_topics(
+  diff_links, 
+  k = 10, # selected by user based on second derivatives
+  qc = TRUE
+  )
+
+# Condition/Topic-level visualizations
+build_per_condition_topic_differential_grns(diff_links, k = 10)
+
 ```
 
 ---
-
-## Outputs (summary)
-- differential link tables per contrast
-- filtered links with QC annotations
-- topic model outputs and condition-level visualizations
-
-## Notes
-- `find_differential_links()` wraps `run_links_deltas_driver()` and
-  `filter_links_deltas_bulk()` internally.
-- `run_model_selection()` computes metrics; plots are optional if enabled.
