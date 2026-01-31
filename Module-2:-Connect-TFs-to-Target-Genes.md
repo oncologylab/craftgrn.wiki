@@ -13,14 +13,14 @@
 
     1.2. Generate a binary, condition-specific TF->TFBS->target link status matrix. A link is flagged as 1 in a given condition ONLY if *(i)* both the TF and the target gene pass the expression cutoff specified in the `*.yaml` file, **and** *(ii)* the corresponding footprint and peak are both flagged as bound, **and** *(iii)* both footprint score and peak signal exceed their respective cutoffs specified in the `*.yaml` file .
 
-    1.3. For TF->target links with `link_status(condition) = 1` in at least one condition, compute pairwise Pearson correlations between TF expression and candidate target gene expression across all matched conditions. For TFBS->target links, subsequently compute Spearman (rank-based) followed by Pearson (linear) correlations between normalized footprint scores (or peak signals if footprint scores are not provided) and candidate target gene expression across all matched conditions. *After each correlation step, links that fail to meet the cutoffs specified in the `*.yaml` configuration file are removed.*
+    1.3. For TF->target links with `link_status(condition) = 1` in at least one condition, compute pairwise Pearson correlations between TF expression and candidate target gene expression across all matched conditions. For TFBS->target links, subsequently compute Spearman (rank-based) followed by Pearson (linear) correlations between normalized footprint scores (or peak signals if footprint scores are not available) and candidate target gene expression across all matched conditions. *After each correlation step, links that fail to meet the cutoffs specified in the `*.yaml` configuration file are removed.*
 
 2. Generate and output per-condition link summary matrices ready for downstream GRN analysis using the [`extract_link_info_by_condition()`](link) function. 
 
 ### **Output:** 
 
-- A TF->TFBS->target link overview table containing condition-specific link status flags and correlation statistics, along with a PDF containing summary statistic plots comparing total active links per condition.
-- Per-condition link summary matrices containing condition-specific TF and target expression values, footprint scores, as well as footprint/peak binding status, formatted for direct GRN visualization or differential GRN analysis.
+- A TF->TFBS->target link overview table containing condition-specific link status flags and correlation statistics, a summary table of active link counts and target gene counts per TF per condition, and a PDF with summary statistic plots comparing total active links per condition.
+- Per-condition link summary matrices containing TF and target expression, footprint (if available) and peak signals/binding status, formatted for direct GRN visualization or differential GRN analysis.
 
 ---
 
