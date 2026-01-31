@@ -1,4 +1,4 @@
-# Step 3: Differential GRN analysis and topic modeling
+## Overview (Module 3)
 
 This page documents Step 3 of the current pipeline: differential link
 computation, filtering with automatic QC, and topic modeling.
@@ -12,7 +12,7 @@ computation, filtering with automatic QC, and topic modeling.
 
 ---
 
-## Quick start (Step 3 only)
+## Quick start (Module 3)
 ```r
 diff_links <- find_differential_links(active_links, qc = TRUE)
 

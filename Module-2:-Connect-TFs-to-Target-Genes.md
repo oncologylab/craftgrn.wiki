@@ -1,11 +1,11 @@
-# Module 2: Connect TFs to Target Genes
+## Overview (Module 2)
 
-**Input:** 
-- Option 1: A combined multi-omic data object containing normalized signal matrices, binary flag matrices, and annotations from Module 1
-- Option 2 (if skipping Module 1): A merged TF ChIP-seq/CUT&Tag/CUT&Run peak master tables containing normalized per-condition signal and overlap matrix; a corresponding normalized RNA-seq count matrix; a metadata table mapping samples to conditions; a *.yaml file specifying file paths to input data and other configuration settings 
+### **Input:** 
+- A combined multi-omic data object containing normalized signal matrices, binary flag matrices, and annotations from Module 1
 - *Optional: A 3D chromatin interaction loop file [(example)](link)* 
 
-**Process:** TFBS (predicted from Step 1 or user-supplied) are linked to
+### **Process:** 
+- TFBS (predicted from Step 1 or user-supplied) are linked to
 candidate target genes using GeneHancer enhancer–gene mappings (default), or
 user-defined genomic distance constraints, or user-supplied 3D chromatin
 interaction loop file. These options are configured in YAML (e.g., 30kb window
@@ -25,7 +25,7 @@ evidence. If multiple FP/peaks support a TF->gene link, optionally collapse to
 TF->gene using a defined aggregator (e.g., max absolute `link_score` or
 GeneHancer-weighted sum) while preserving peak/enhancer provenance.
 
-**Output:** (i) a TF->target gene link status matrix produced under
+### **Output:** (i) a TF->target gene link status matrix produced under
 condition-specific TF/target expression and FP-bound gating, (ii) per-condition
 TF->target gene tables containing filtered links; outputs are formatted for
 direct downstream GRN assembly, differential network analysis, and
@@ -35,32 +35,21 @@ predicted targeted genes for selected TFs (enrichR) (one TF per table) (mode =
 
 ---
 
-## Quick start (Step 2 only)
+## Quick start (Module 2)
 ```r
-gh_std <- load_genehancer_panc(
-  file.path("inst", "extdata", "GeneHancer_v5.24_elite_panc.csv")
-)
 
-# Priors mode (GeneHancer / 30kb / Hi-C) is set in YAML
-links <- link_tf_targets(dataset, gh_std = gh_std)
-active_links <- extract_active_links_by_condition(dataset, links, qc = TRUE)
+# Connect TFBS (from Module 1) to potential target genes based on regulatory priors (genehancer|tss_window|loop_file) set in .yaml file and perform correlation analyses
+links <- link_tf_targets(data_object) 
 
-# Outputs include link-status matrix and per-condition TF->gene tables
+# Identify per-condition active TF->TFBS->Target links
+active_links <- extract_active_links_by_condition(data_object, links, qc = TRUE)
+
 ```
 
 ---
 
-## Key options (YAML)
-- `priors_mode`: genehancer | tss_window | hic
+**Key options (YAML)**
+- `priors_mode`: genehancer | tss_window | loop_file
 - `tss_window_bp`: 30000
-- `hic_loop_file`: path to 3D loop file (if used)
+- `loop_file`: path to 3D loop file (if used)
 
-## Outputs (summary)
-- TF->target link status matrix (condition-level)
-- per-condition TF->target link tables with `link_score`
-- optional enrichment tables (enrichR)
-
-## Notes
-- Use `dataset` as the combined data object (no `grn_set` in user-facing docs).
-- 30kb window and Hi-C options are set in YAML configuration.
-- Step 2 only exposes `link_tf_targets()` and `extract_active_links_by_condition()`.
