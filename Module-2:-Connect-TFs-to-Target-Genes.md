@@ -1,9 +1,9 @@
-# Step 2: Connect TFs to Target Genes
+# Module 2: Connect TFs to Target Genes
 
-**Input:** Normalized RNA-seq count matrix with metadata; TF binding probability
-overviews and gene-expression flag matrix from Step 1; optional ATAC-seq and/or
-ChIP-seq/CUT&Tag/CUT&Run peak tables (single assay or combined); optional 3D
-chromatin interaction loop file.
+**Input:** 
+- Option 1: A combined multi-omic data object containing normalized signal matrices, binary flag matrices, and annotations from Module 1
+- Option 2 (if skipping Module 1): A merged TF ChIP-seq/CUT&Tag/CUT&Run peak master tables containing normalized per-condition signal and overlap matrix; a corresponding normalized RNA-seq count matrix; a metadata table mapping samples to conditions; a *.yaml file specifying file paths to input data and other configuration settings 
+- *Optional: A 3D chromatin interaction loop file [(example)](link)* 
 
 **Process:** TFBS (predicted from Step 1 or user-supplied) are linked to
 candidate target genes using GeneHancer enhancer–gene mappings (default), or
