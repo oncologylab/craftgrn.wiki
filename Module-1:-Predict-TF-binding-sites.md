@@ -22,7 +22,7 @@
     
     2.4. Generate a binary, condition-specific gene expression flag matrix based on `threshold_gene_expr` cutoff specified in the `*.yaml` configuration file.
     
-    2.5. Compute Pearson (linear) and Spearman (rank-based) pairwise correlations between expressed TFs and normalized footprint scores (or ATAC peak signals if footprint scores are not provided) across all matched conditions. The **_canonical_** mode restricts correlations to footprints matching each TF’s canonical binding motif(s), whereas the **_all_** mode computes correlations across all candidate merged footprints that are flagged as bound in at least one condition.
+    2.5. Compute Pearson (linear) and Spearman (rank-based) pairwise correlations between expressed TFs and normalized footprint scores (or peak signals if footprint scores are not provided) across all matched conditions. The **_canonical_** mode restricts correlations to footprints matching each TF’s canonical binding motif(s), whereas the **_all_** mode computes correlations across all candidate merged footprints that are flagged as bound in at least one condition.
 
 ### **Output:** 
 1. A combined multi-omic data object containing normalized signal matrices, binary flag matrices, and annotations for downstream analyses.
@@ -47,7 +47,8 @@ data_object <- load_multiomic_data(
 # Collapse, filter and normalize footprint scores, and correlate to TF expression across conditions
 data_object <- correlate_tf_to_fp(
   data_object,
-  mode = "canonical" # or "all"
+  mode = "canonical", # or "all"
+  qc = TRUE
 )
 
 
