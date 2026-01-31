@@ -11,17 +11,18 @@
 
 **Process:** 
 1. Load input data and create a combined multiomic data object for downstream analysis using the[`load_multiomic_data()`](link) function.
+
 2. Predict TF binding sites (TFBS) using the [`correlate_tf_to_fp()`](link) function. 
 
-    2.1. Collapse overlapping/redundant TF motif footprints into non-redundant footprints and assign TF motifs to consensus TF motif clusters. 
+    2.1. Collapse overlapping/redundant TF motif footprints into non-redundant, merged footprints and assign TF motifs to consensus TF motif clusters. 
     
-    2.2. Generate a binary condition-specific footprint binding flag (bound: 1; unbound: 0) matrix based on `threshold_fp_score` cutoff (default: >=2) specified in the `*.yaml` configuration file. Because footprint scores are computed using merged ATAC peaks, overwrite `FP_binding(FP_peak, condition)` flag to 0 if the corresponding `ATAC_overlap(ATAC_peak, condition) = 0`.
+    2.2. Generate a binary condition-specific footprint binding flag (bound: 1; unbound: 0) matrix based on `threshold_fp_score` cutoff specified in the `*.yaml` configuration file. Because footprint scores are computed using merged ATAC peaks, overwrite `FP_binding(FP_peak, condition)` flag to 0 if the corresponding `ATAC_overlap(ATAC_peak, condition) = 0`.
     
     2.3. Peform cross-condition quantile normalization on collapsed, nonredudant footprints that are flagged as bound in at least one condition.
     
-    2.4. Generate a binary condition-specific gene expression flag matrix based on `threshold_gene_expr` cutoff (default: >=10) specified in the `*.yaml` configuration file.
+    2.4. Generate a binary condition-specific gene expression flag matrix based on `threshold_gene_expr` cutoff specified in the `*.yaml` configuration file.
     
-    2.5. Compute Pearson (linear) and Spearman (rank-based) pairwise associations between filtered TF expression and normalized FP scores (or peak signals if FP scores are not supplied) across all conditions. The **_canonical_** mode restricts correlations to each TF's canonical binding sites. The **_all_** mode computes across all candidate FP loci for each TF.
+    2.5. Compute Pearson (linear) and Spearman (rank-based) pairwise associations between TF expression and normalized footprint scores (or ATAC peak signals if footprint scores are not supplied) across all matched conditions. The **_canonical_** mode restricts correlations to each TF's canonical binding sites. The **_all_** mode computes across all candidate merged footprints for each TF.
 
 **Output:** 
 1. A combined multiomic data object containing normalized signal and flag matrices and annotations that can be called for downstream analysis
@@ -33,41 +34,26 @@
 
 ---
 
-## Quick start (Step 1 only)
+## Quick start (Module 1)
 ```r
-dataset <- load_data(
+
+# Combine ATAC, footprint and RNAseq data into one object
+data_object <- load_multiomic_data(
   config = "episcope_grn.yaml",
   genome = "hg38",          # or "mm10"
-  gene_symbol_col = "HGNC"
+  gene_symbol_col = "HGNC" # or "Gene_symbol"
 )
 
-# Correlate TF expression with FP scores across samples
-fp_links <- correlate_fp_to_target_genes(
-  dataset,
-  method = c("pearson", "spearman", "kendall"),
-  mode = c("canonical", "all")
+# Collapse, filter and normalize footprint scores, and correlate to TF expression across conditions
+data_object <- correlate_tf_to_fp(
+  data_object,
+  mode = "canonical" # or "all"
 )
 
-# Outputs include FP-bound matrix, gene-expression flags, and TFBS overviews
+
 ```
 
 ---
 
-## Key options (YAML)
-- `threshold_gene_expr` (default 10)
-- `threshold_fp_score` (default 2)
-- `corr_methods` (subset of pearson/spearman/kendall)
-- `corr_mode` (canonical/all)
-- `genome` (hg38/mm10)
 
-## Outputs (summary)
-- normalized FP score tables and FP-bound matrix (condition-level)
-- gene-expression flag matrix (condition-level)
-- TF binding probability overviews per method/mode
-- optional condition-specific TFBS BEDs
 
-## Notes
-- `gene_symbol_col` replaces `hgnc_col` in all interfaces.
-- `peak_ID` does not need to be specified in user code.
-- `min_non_na` is not exposed in the user-facing API.
-- Step 1 only exposes `load_data()` and `correlate_fp_to_target_genes()`.
