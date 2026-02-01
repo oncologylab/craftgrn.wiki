@@ -15,10 +15,10 @@
 
 ### **Output:**
 
-- A directory containing differential link tables for each comparison.
+- A directory containing differential link tables and volcano plots summarizing changes in TF regulatory potentials for each comparison.
 - A weighed `doc_term` matrix combining normalized RNA and footprint data.
 - A directory containing topic model outputs and model metrics.
-- A directory containing link-topic statistics, assignments, and QC plots.
+- A directory containing link-topic probability and assignment matrices, topic-wise TF and pathway enrichment statistics, and QC plots.
 - A directory containing condition- and topic-level differential GRN visualizations.
 
 ---
