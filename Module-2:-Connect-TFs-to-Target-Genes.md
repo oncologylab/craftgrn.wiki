@@ -20,7 +20,7 @@
 ### **Output:** 
 
 - A TF->TFBS->target link overview table containing condition-specific link status flags and correlation statistics, a summary table of active link counts and target gene counts per TF per condition, and a PDF with summary statistic plots comparing total active links per condition.
-- Per-condition link summary matrices containing TF and target expression, footprint (if available) and peak signals/binding status, formatted for direct GRN visualization or differential GRN analysis.
+- Per-condition link matrices containing TF and target expression, footprint (if available) and peak signals/binding status, formatted for direct GRN visualization or differential GRN analysis.
 
 ---
 
