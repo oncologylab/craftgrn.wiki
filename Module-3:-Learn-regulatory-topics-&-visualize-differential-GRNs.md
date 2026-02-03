@@ -22,10 +22,10 @@
      - `weight`: continuous, scaled contribution of the term in the document
      - `count`: integer-like token count for modeling (with `count_method="bin"`, each supporting edge contributes ~1 token; counts are summed per term)
 
-3. **Train joint topic models with a deep VAE (`multivi_encoder`)** via `train_topic_models()`.
+3. **Train joint topic models with a Variational Autoencoder (VAE)** via `train_topic_models()`.
    - Split input vector into genes and peaks.
    - Encode genes → 128-dim and peaks → 128-dim (Linear → ReLU for each).
-   - Concatenate → 256-dim and fuse with an MLP (256 → 128 → 128).
+   - Concatenate → 256-dim and fuse with an Multilayer Perceptron (MLP) (256 → 128 → 128).
    - Output μ and logσ² for **K topics**; decode with a learned topic–term matrix **β (K × V)** to reconstruct the joint feature vector.
    - Save (per K): `theta_K*.csv` (document × topic), `phi_K*.csv` (topic × terms), and `model_metrics.csv`.
 
