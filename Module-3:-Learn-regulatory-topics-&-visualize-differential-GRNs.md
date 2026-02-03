@@ -3,58 +3,48 @@
 
 ### **Input:**
 
-- Per-condition link summary matrices from Module 2 (TF → FP → target link tables per condition, with RNA/FP/link metrics)
-- A metadata table specifying pairwise comparisons to be computed (e.g., stress vs control per cell line)
-- (Optional but recommended) Motif/TF-cluster annotations for grouping TFs into cluster-based “documents”
+- Per-condition link summary matrices from Module 2 (TF → FP → target link tables per condition)
+- A metadata table specifying pairwise comparisons to compute (e.g., stress vs control per cell line)
+- (Optional) Motif/TF-cluster annotations for grouping TFs into cluster-based “documents”
 
 ### **Process:**
 
-1. **Compute differential links (Module 2 → Module 3 entrypoint)** using `find_differential_links()`.
-   - For each specified pairwise comparison, compute *delta links* (stress − control) and retain links passing QC thresholds (e.g., TF/gene expression minima, FP minima, link-score minima).
-   - Optionally enforce direction/sign consistency (e.g., TF and target gene changes aligned) depending on the configured rules.
+1. **Compute differential links** with `find_differential_links()`.
+   - For each requested comparison, compute stress − control delta links.
+   - Apply QC thresholds (TF/gene expression, FP score, link score) and optional sign/direction consistency.
 
-2. **Build joint, normalized RNA+FP `doc_term` representation** inside `train_topic_models()`.
-   - Construct regulatory “documents” (typically per *comparison × TF/TF-cluster × direction*), then represent each document as a sparse bag of:
-     - `GENE:<symbol>` terms (RNA side; target genes)
-     - `PEAK:<chr:start-end>` terms (FP side; footprint peaks)
-   - **RNA and FP normalization / scaling (joint doc-term):**
-     - **RNA term weight** is a monotone function of RNA effect size for the link (typically magnitude of target-gene change; e.g., `|log2FC_gene_expr|` after any DE gating).
-     - **FP term weight** is a monotone function of FP change for the link (typically `delta_fp`-based magnitude; exact column depends on option).
-     - We aggregate per document by term (summing contributions across links that produce the same `term_id`).
-     - In the **joint** setting, we apply **per-document modality balancing** so RNA and FP contribute on a comparable scale (i.e., rescale the larger modality so total RNA weight and total FP weight are matched under a “min-balance” strategy).  
-       *Note:* This is **not** CLR/ILR; CLR/ILR are compositional transforms for topic proportions (Θ) used in downstream embeddings/visualization, not for constructing `doc_term`.
-   - **Conversion to `count`:**
-     - `count` is an integer-like token count used for modeling. With `count_method = "bin"`, each supporting edge increments a term’s count by 1 within a document; `weight` retains the continuous contribution after scaling.
+2. **Build joint RNA+FP `doc_term.csv`** inside `train_topic_models()`.
+   - Define documents (typically `comparison × TF/TF-cluster × direction`).
+   - Create terms as `GENE:<symbol>` (RNA target genes) and `PEAK:<chr:start-end>` (FP peaks).
+   - Compute continuous **weights** from effect sizes (RNA: target-gene change magnitude; FP: footprint change magnitude), then aggregate per document by term.
+   - **Modality balancing:** rescale within each document so RNA and FP totals are on a comparable scale (joint “min-balance” behavior), preventing one modality from dominating.
+   - Write `doc_term.csv` with:
+     - `weight`: continuous, scaled contribution of the term in the document
+     - `count`: integer-like token count for modeling (with `count_method="bin"`, each supporting edge contributes ~1 token; counts are summed per term)
 
-3. **Train topic models using a deep VAE with modality-split encoder (“multivi_encoder”)** via `train_topic_models()`.
-   - The VAE encoder **separately encodes** RNA-gene counts and FP-peak counts, then **fuses** modalities with an MLP to learn **shared latent topics** capturing joint transcriptional + regulatory programs.
-   - **Architecture (conceptual):**
-     - **Gene branch:** Linear → ReLU to 128-dim
-     - **Peak branch:** Linear → ReLU to 128-dim
-     - Concatenate (256-dim) → **fusion MLP** (256 → 128 → 128)
-     - Output **μ** and **logσ²** for **K topics**
-   - **Decoder:** a learned topic–term matrix **β (K × V)** reconstructs the full joint feature vector (genes + peaks).
-   - Outputs per K include:
-     - **`theta_K*.csv`**: document × topic proportions (Θ)
-     - **`phi_K*.csv`**: topic × term distributions (Φ over genes+peaks)
-     - **`model_metrics.csv`**: likelihood/perplexity + training metadata
+3. **Train joint topic models with a deep VAE (`multivi_encoder`)** via `train_topic_models()`.
+   - Split input vector into genes and peaks.
+   - Encode genes → 128-dim and peaks → 128-dim (Linear → ReLU for each).
+   - Concatenate → 256-dim and fuse with an MLP (256 → 128 → 128).
+   - Output μ and logσ² for **K topics**; decode with a learned topic–term matrix **β (K × V)** to reconstruct the joint feature vector.
+   - Save (per K): `theta_K*.csv` (document × topic), `phi_K*.csv` (topic × terms), and `model_metrics.csv`.
 
-4. **Extract regulatory topics and generate QC/summary plots** using `extract_regulatory_topics()`.
-   - Select K (e.g., by perplexity and/or derivative/knee criteria).
-   - Define topic marker terms (e.g., NormTop + binarization), and generate topic QC plots (topic-by-comparison heatmaps, marker heatmaps, intertopic distance maps, optional LDAvis exports).
-   - Compute link→topic probabilities/assignments (optionally with hard gating requiring “in-topic” terms).
+4. **Extract topics and QC plots** with `extract_regulatory_topics()`.
+   - Select K using model selection metrics (e.g., perplexity / derivative knee).
+   - Define topic marker terms (NormTop + binarization) and generate topic summary/QC plots.
+   - Compute link→topic probabilities and topic assignments (optionally with hard gating requiring “in-topic” terms).
 
-5. **Build interactive per-condition and per-topic differential GRN visualizations** using `build_per_condition_topic_differential_grns()`.
-   - Generate topic-stratified subnetworks and condition/topic-level differential GRN views.
-   - Optionally export per-topic interactive network HTML and pathway overlays (if enabled in the configuration).
+5. **Build topic-stratified differential GRN visualizations** with `build_per_condition_topic_differential_grns()`.
+   - Export condition/topic-level subnetworks (interactive HTML when enabled).
+   - Optionally add pathway overlays and per-topic enrichment summaries (if configured).
 
 ### **Output:**
 
-- A directory containing differential link tables and volcano/QC plots summarizing changes in TF regulatory potentials for each comparison.
-- A weighted `doc_term` matrix combining **normalized and modality-balanced** RNA (`GENE:*`) and footprint (`PEAK:*`) terms, with `weight` and modeling-ready integer-like `count`.
-- A directory containing VAE topic model outputs (**Θ/Φ**) and `model_metrics.csv` across tested K values.
-- A directory containing link-topic probability and assignment matrices, topic-wise TF/pathway enrichment statistics (if enabled), and QC plots (e.g., marker heatmaps, topic-by-comparison heatmaps, intertopic distance map).
-- A directory containing condition- and topic-level differential GRN visualizations (including interactive exports when enabled).
+- Differential link tables and volcano/QC plots per comparison
+- A weighted `doc_term.csv` combining **normalized and modality-balanced** RNA (`GENE:*`) and FP (`PEAK:*`) terms
+- VAE topic model outputs across K: `theta_K*.csv`, `phi_K*.csv`, `model_metrics.csv`
+- Link-topic probability/assignment matrices, topic-wise TF/pathway summaries (if enabled), and QC plots
+- Condition- and topic-level differential GRN visualizations (interactive exports when enabled)
 
 ---
 
