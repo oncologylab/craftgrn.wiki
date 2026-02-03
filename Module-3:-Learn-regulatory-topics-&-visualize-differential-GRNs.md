@@ -3,48 +3,42 @@
 
 ### **Input:**
 
-- Per-condition link summary matrices from Module 2 (TF → FP → target link tables per condition)
-- A metadata table specifying pairwise comparisons to compute (e.g., stress vs control per cell line)
-- (Optional) Motif/TF-cluster annotations for grouping TFs into cluster-based “documents”
+- Per-condition TF->TFBS->target link summary matrices from Module 2
+- A metadata table specifying pairwise comparisons to compute [*(example)*](link) 
+- A TF motif cluster assignment table from Module 1
 
 ### **Process:**
 
-1. **Compute differential links** with `find_differential_links()`.
-   - For each requested comparison, compute stress − control delta links.
-   - Apply QC thresholds (TF/gene expression, FP score, link score) and optional sign/direction consistency.
+1. Compute differential links with the [`find_differential_links()`](link) function. 
+*A link is flagged as **up** if both the target-gene-expression log2 fold change and the footprint-score delta between the two contrasting conditions are positive and exceed their respective cutoffs specified in `*.yaml` file. A link is flagged as **down** if both values are negative and pass the same cutoffs. Links in which TF expression changes significantly in the opposite direction of the target gene are removed.*
+   
+2. Construct joint RNA+footprint `doc_term` documents and train joint topic models using the [`train_topic_models()`](link) function.
 
-2. **Build joint RNA+FP `doc_term.csv`** inside `train_topic_models()`.
-   - Define documents (typically `comparison × TF/TF-cluster × direction`).
-   - Create terms as `GENE:<symbol>` (RNA target genes) and `PEAK:<chr:start-end>` (FP peaks).
-   - Compute continuous **weights** from effect sizes (RNA: target-gene change magnitude; FP: footprint change magnitude), then aggregate per document by term.
-   - **Modality balancing:** rescale within each document so RNA and FP totals are on a comparable scale (joint “min-balance” behavior), preventing one modality from dominating.
-   - Write `doc_term.csv` with:
-     - `weight`: continuous, scaled contribution of the term in the document
-     - `count`: integer-like token count for modeling (with `count_method="bin"`, each supporting edge contributes ~1 token; counts are summed per term)
+   2.1. Build documents (typically `comparison × TF-cluster × direction`).
+   - Define terms as `GENE:<symbol>` (RNA) and `PEAK:<chr:start-end>` (TFBS).
+   - Compute continuous **weights** from effect sizes (RNA: log2 fold change; TFBS: delta score), then aggregate weights per document and per term.
+   - Within each document, rescale RNA and footprint weights by the **minimum** of the two modality-wise summed weights to prevent one modality from dominating.
+   - Convert continuous **weights** into **pseudocounts** for topic modeling.
 
-3. **Train joint topic models with a Variational Autoencoder (VAE)** via `train_topic_models()`.
-   - Split input vector into genes and peaks.
-   - Encode genes → 128-dim and peaks → 128-dim (Linear → ReLU for each).
-   - Concatenate → 256-dim and fuse with an Multilayer Perceptron (MLP) (256 → 128 → 128).
-   - Output μ and logσ² for **K topics**; decode with a learned topic–term matrix **β (K × V)** to reconstruct the joint feature vector.
-   - Save (per K): `theta_K*.csv` (document × topic), `phi_K*.csv` (topic × terms), and `model_metrics.csv`.
+   2.2. Train joint RNA+footprint topic models.
+   - Split pseudocounts into gene and peak feature vectors.
+   - Encode genes and peaks into seperate 128-dim Rectified Linear Unit (ReLU) layers.
+   - Concatenate to 256-dim and fuse with an Multilayer Perceptron (MLP) (256 → 128 → 128).
+   - Train a Variational Autoencoder (VAE)** to learn topic mixtures per document and a topic–term matrix for each user-defined *K*.
+   - Output model selection metrics plots (e.g. perplexity and second-derivative curves) across the full user-defined *K* series [*(example)*](link).
 
-4. **Extract topics and QC plots** with `extract_regulatory_topics()`.
-   - Select K using model selection metrics (e.g., perplexity / derivative knee).
-   - Define topic marker terms (NormTop + binarization) and generate topic summary/QC plots.
-   - Compute link→topic probabilities and topic assignments (optionally with hard gating requiring “in-topic” terms).
+3. Extract topics with the [`extract_regulatory_topics()`](link) function. Compute link→topic probabilities and apply optimized cutoffs [*(example)*](link) to assign links to topics for a user-selected *k*.
 
-5. **Build topic-stratified differential GRN visualizations** with `build_per_condition_topic_differential_grns()`.
-   - Export condition/topic-level subnetworks (interactive HTML when enabled).
-   - Optionally add pathway overlays and per-topic enrichment summaries (if configured).
+4. Visualize differential GRNs by Topics/Comparisions with the  [`build_per_comparison_per_topic_differential_grns()`](link) function. *Options to output in interactive HTML or static PDF format*.
+
 
 ### **Output:**
 
-- Differential link tables and volcano/QC plots per comparison
-- A weighted `doc_term.csv` combining **normalized and modality-balanced** RNA (`GENE:*`) and FP (`PEAK:*`) terms
-- VAE topic model outputs across K: `theta_K*.csv`, `phi_K*.csv`, `model_metrics.csv`
-- Link-topic probability/assignment matrices, topic-wise TF/pathway summaries (if enabled), and QC plots
-- Condition- and topic-level differential GRN visualizations (interactive exports when enabled)
+- Differential link tables and a PDF containing volcano plots for all the comparisons.
+- A combined `doc_term.csv`[*(example)*](link) composed of the following columns: "doc_id", "term_id" containing RNA (`GENE:*`) and TFBS (`PEAK:*`) terms, "weight", and "pseudocount".
+- A directory containing VAE topic model outputs and model selection metrics for all the user-defined Ks.
+- A directory containing link-topic probability/assignment matrices, topic-wise TF/pathway enrichment summaries (if enabled), and other QC plots.
+- Topic-level differential GRN visualizations (interactive HTML files or static PDFs).
 
 ---
 
@@ -52,24 +46,36 @@
 ```r
 
 # Compare and extract differential TF->FP->target links
-diff_links <- find_differential_links(
+find_differential_links(
   config = "episcope_grn.yaml",
   compar = "episcope_comparisons.csv", 
+  output_dir = "differential_links",
   qc = TRUE
 )
 
-# Train VAE topic models (multivi_encoder) & output model metrics across K
-train_topic_models(diff_links)
+# Train topic models & output model metrics across the K grid
+train_topic_models(
+   Kgrid = c(1:10, 15, 20, 25, 30),
+   input_dir = "differential_links",
+   output_dir = "topic_models"
+)
 
-# Assign links to topics based on link-topic probabilities using user-selected K
+# Assign links to topics based on link-topic probabilities and user-selected K
 extract_regulatory_topics(
-  diff_links, 
-  k = 10, # selected by user based on model selection metrics (e.g., perplexity / derivative knee)
-  qc = TRUE
+   k = 10, # selected by user based on model selection metrics (e.g., perplexity / derivative knee)
+   link_dir = "differential_links",
+   model_dir = "topic_models",
+   output_dir = "final_topics",
+   qc = TRUE
 )
 
 # Condition/Topic-level visualizations
-build_per_condition_topic_differential_grns(diff_links, k = 10)
+build_per_comparison_per_topic_differential_grns(
+   link_dir = "differential_links",
+   topic_dir = "final_topics",
+   output_dir = "topic_visualizations",
+   output_style = "html" # or "pdf"
+)
 
 
 ```

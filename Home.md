@@ -74,7 +74,7 @@ Episcope runs as a 3-module pipeline and each module contains 2-4 primary functi
 - [`find_differential_links()`](link) performs pairwise comparisons and extracts differential TF->FP->target links based on a user-supplied comparison metadata table. 
 - [`train_topic_models()`](link) constructs **per–TF-cluster “documents”** containing weighted, condition- and direction-specific differential TF→TFBS→target links combining RNA and footprint (or peak) data, fuses the two representations with a **multilayer perception (MLP)**, and learns shared latent topics that capture joint transcriptional and regulatory programs using **variational autoencoder (VAE)** for a series of user-defined k values. 
 - [`extract_regulatory_topics()`](link) computes link-topic probabilities and automatically assigns links to topics based on a user-selected k, and generates topic summary plots. 
-- [`build_per_condition_topic_differential_grns()`](link) produces interactive visualizations of differential GRNs per condition and per topic.
+- [`build_per_comparison_per_topic_differential_grns()`](link) produces interactive visualizations of differential GRNs per condition and per topic.
 
 #### **Auxiliary functions**
 - [`run_per_condition_topic_clustering()`](link) 
