@@ -11,18 +11,14 @@
 
 ### **Process:** 
 1. Load input data and create a combined multiomic data object for downstream analysis using the[`load_multiomic_data()`](link) function.
+    1.1. Load per‑motif footprint score/bound/annotation files.
+    1.2. Collapse overlapping/redundant TF motif footprints into non-redundant, merged footprints and assign TF motifs to consensus TF motif clusters. 
+    1.3. Generate a binary, condition-specific footprint binding flag matrix (bound=1; unbound=0) based on the `threshold_fp_score` cutoff specified in the `*.yaml` configuration file. Because footprint scores are computed from merged ATAC peaks, set `FP_binding(FP_peak, condition)` flag to 0 if the corresponding `ATAC_overlap(ATAC_peak, condition) = 0`.
+    1.4. Peform cross-condition quantile normalization on collapsed, nonredudant footprints that are flagged as bound in at least one condition.
+    1.5. Generate a binary, condition-specific gene expression flag matrix based on `threshold_gene_expr` cutoff specified in the `*.yaml` configuration file.
 
 2. Predict TF binding sites (TFBS) using the [`correlate_tf_to_fp()`](link) function. 
-
-    2.1. Collapse overlapping/redundant TF motif footprints into non-redundant, merged footprints and assign TF motifs to consensus TF motif clusters. 
-    
-    2.2. Generate a binary, condition-specific footprint binding flag matrix (bound=1; unbound=0) based on the `threshold_fp_score` cutoff specified in the `*.yaml` configuration file. Because footprint scores are computed from merged ATAC peaks, set `FP_binding(FP_peak, condition)` flag to 0 if the corresponding `ATAC_overlap(ATAC_peak, condition) = 0`.
-    
-    2.3. Peform cross-condition quantile normalization on collapsed, nonredudant footprints that are flagged as bound in at least one condition.
-    
-    2.4. Generate a binary, condition-specific gene expression flag matrix based on `threshold_gene_expr` cutoff specified in the `*.yaml` configuration file.
-    
-    2.5. Compute Pearson (linear) and Spearman (rank-based) pairwise correlations between expressed TFs and normalized footprint scores (or peak signals if footprint scores are not provided) across all matched conditions. The **_canonical_** mode restricts correlations to footprints matching each TF’s canonical binding motif(s), whereas the **_all_** mode computes correlations across all candidate merged footprints that are flagged as bound in at least one condition.
+    Compute Pearson (linear) and Spearman (rank-based) pairwise correlations between expressed TFs and normalized footprint scores (or peak signals if footprint scores are not provided) across all matched conditions. The **_canonical_** mode restricts correlations to footprints matching each TF’s canonical binding motif(s), whereas the **_all_** mode computes correlations across all candidate merged footprints that are flagged as bound in at least one condition.
 
 ### **Output:** 
 1. A combined multi-omic data object containing normalized signal matrices, binary flag matrices, and annotations for downstream analyses.
