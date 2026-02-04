@@ -12,9 +12,13 @@
 ### **Process:** 
 1. Load input data and create a combined multiomic data object for downstream analysis using the[`load_multiomic_data()`](link) function.
     1.1. Load per‑motif footprint score/bound/annotation files.
+
     1.2. Collapse overlapping/redundant TF motif footprints into non-redundant, merged footprints and assign TF motifs to consensus TF motif clusters. 
+
     1.3. Generate a binary, condition-specific footprint binding flag matrix (bound=1; unbound=0) based on the `threshold_fp_score` cutoff specified in the `*.yaml` configuration file. Because footprint scores are computed from merged ATAC peaks, set `FP_binding(FP_peak, condition)` flag to 0 if the corresponding `ATAC_overlap(ATAC_peak, condition) = 0`.
+
     1.4. Peform cross-condition quantile normalization on collapsed, nonredudant footprints that are flagged as bound in at least one condition.
+
     1.5. Generate a binary, condition-specific gene expression flag matrix based on `threshold_gene_expr` cutoff specified in the `*.yaml` configuration file.
 
 2. Predict TF binding sites (TFBS) using the [`correlate_tf_to_fp()`](link) function. 
