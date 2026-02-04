@@ -35,11 +35,11 @@
 
 ### **Output:**
 
-- Differential link tables and a PDF containing volcano plots for all the comparisons.
-- A combined `doc_term.csv`[*(example)*](link) composed of the following columns: "doc_id", "term_id" containing RNA (`GENE:*`) and TFBS (`PEAK:*`) terms, "weight", and "pseudocount".
-- A directory containing VAE topic model outputs and model selection metrics for all the user-defined Ks.
-- A directory containing link-topic probability/assignment matrices, topic-wise TF/pathway enrichment summaries (if enabled), and other QC plots.
-- Topic-level differential GRN visualizations (interactive HTML files or static PDFs).
+- Differential link tables and a PDF containing volcano plots for all comparisons.
+- A combined `doc_term.csv`[*(example)*](link) with columns: `doc_id`, `term_id` (RNA `GENE:*` and TFBS `PEAK:*`) `weight`, and `pseudocount`.
+- A directory containing VAE topic model outputs and model selection metrics across all user-defined *Ks*.
+- A directory containing link-topic probability and assignment matrices, topic-wise TF/pathway enrichment summaries (if enabled), and QC plots.
+- Topic-stratified GRN visualizations for each comparison (interactive HTML files or static PDFs).
 
 ---
 
