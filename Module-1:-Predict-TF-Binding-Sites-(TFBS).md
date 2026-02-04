@@ -11,6 +11,7 @@
 
 ### **Process:** 
 1. Load input data and create a combined multiomic data object for downstream analysis using the[`load_multiomic_data()`](link) function.
+
     1.1. Load per‑motif footprint score/bound/annotation files.
 
     1.2. Collapse overlapping/redundant TF motif footprints into non-redundant, merged footprints and assign TF motifs to consensus TF motif clusters. 
