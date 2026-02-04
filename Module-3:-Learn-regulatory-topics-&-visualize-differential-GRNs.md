@@ -56,7 +56,7 @@ find_differential_links(
 
 # Train topic models & output model metrics across the K grid
 train_topic_models(
-   Kgrid = c(1:10, 15, 20, 25, 30),
+   Kgrid = c(2:10, 15, 20, 25, 30),
    input_dir = "differential_links",
    output_dir = "topic_models"
 )
