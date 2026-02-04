@@ -27,7 +27,7 @@
    - Train a Variational Autoencoder (VAE)** to learn topic mixtures per document and a topic–term matrix for each user-defined *K*.
    - Output model selection metrics plots (e.g. perplexity and second-derivative curves) across the full user-defined *K* series [*(example)*](link).
 
-3. Extract topics with the [`extract_regulatory_topics()`](link) function will compute link→topic probabilities and apply optimized cutoffs [*(example)*](link) to assign links to topics for a user-selected *k*.
+3. Extract topics with the [`extract_regulatory_topics()`](link) function, which computes link→topic probabilities and applies optimized cutoffs [*(example)*](link) to assign links to topics for a user-selected *k*.
 
 4. Visualize differential GRNs by Topics/Comparisions with the  [`build_per_comparison_per_topic_differential_grns()`](link) function. 
 *Options to output in interactive HTML or static PDF format*.
