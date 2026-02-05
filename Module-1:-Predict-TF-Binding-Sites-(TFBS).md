@@ -28,7 +28,7 @@
 1. A combined multi-omic data object containing normalized signal matrices, binary flag matrices, and annotations for downstream analyses [*(example)*](link).
 2. A collapsed raw footprint score matrix across all conditions, and a PDF containing summary statistic plots of the footprint merging process.
 3. A collapsed, filtered, and normalized footprint score matrix; the corresponding footprint binding flag matrix; a footprint annotation table across all conditions; and a PDF containing summary statistic plots for normalization and total bound footprints per condition.
-4. A TF motif cluster assignment table, and a PDF showing motif-wise and motif-cluster-wise similarities.
+4. A TF motif cluster assignment table, and a PDF containing summary statistics plots of TF motif clustering.
 5. A gene expression flag matrix, and a PDF containing summary statistic plots comparing total expressed genes per condition.
 6. A directory containing binding probability overviews for each TF across all conditions (canonical or all mode), a summary table of predicted binding site counts per TF per condition, and a PDF containing overall and per-TF correlation statistic plots.
 
