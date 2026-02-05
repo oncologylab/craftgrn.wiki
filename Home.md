@@ -68,7 +68,7 @@ Episcope runs as a 3-module pipeline and each module contains 2-4 primary functi
 - [`pathway_enrichment_of_tf_targets()`](link)
 - [`build_custom_grns()`](link)
 
-### [**Module 3: Learn Regulatory Topics & Visualize Differential GRNs**](https://github.com/oncologylab/episcope/wiki/Module-3:-Learn-Regulatory-Topics-&-Visualize-Differential-GRNs)
+### [**Module 3: Learn Regulatory Topics & Visualize Differential GRNs**](https://github.com/oncologylab/episcope/wiki/Module-3:-Learn-Regulatory-Topics-And-Visualize-Differential-GRNs)
 
 #### **Primary functions**
 - [`find_differential_links()`](link) performs pairwise comparisons and extracts differential TF->FP->target links based on a user-supplied comparison metadata table. 
