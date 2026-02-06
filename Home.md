@@ -55,8 +55,8 @@ Episcope runs as a 3-module pipeline and each module contains 2-4 primary functi
 - [`correlate_tf_to_fp()`](link) first aligns, collapses and filters overlapping, redundant TF footprints (FPs) into nonredundant consensus footprints, to compute consensus footprint clusters, and performs quantile normalization on the collapsed, non-redundant FPs. It then computes Pearson (linear) and Spearman (rank-based) correlations between TF expression and footprint scores across conditions using the combined multi-omic data object. In *canonical* mode, each TF is correlated only with footprints matching its canonical binding motif(s), whereas in *all* mode, TF expression is correlated with all footprint scores.
 
 #### **Auxiliary functions**
-- [`output_per_condition_tfbs_bed_files()`](link)
-- [`experimental_benchmarking_of_tfbs_predictions()`](link)
+- [`output_per_condition_tfbs_bed_files()`](link) outputs a directory of condition-specific TFBS predictions for each user-specified TF in `.bed` format, which can be loaded into genome browsers. 
+- [`experimental_benchmarking_of_tfbs_predictions()`](link) enables QC of condition-specific TFBS predictions for any user-specified TF by benchmarking against user-supplied genomic binding data (e.g., ChIP-seq, CUT&Tag, or CUT&Run).
 
 ### [**Module 2: Connect TFs to Target Genes**](https://github.com/oncologylab/episcope/wiki/Module-2:-Connect-TFs-to-Target-Genes)
 
@@ -65,21 +65,21 @@ Episcope runs as a 3-module pipeline and each module contains 2-4 primary functi
 - [`extract_link_info_by_condition()`](link) generates condition-specific summary tables of TF->TFBS->target links that are active (link_status = 1) in at least one condition. 
 
 #### **Auxiliary functions**
-- [`pathway_enrichment_of_tf_targets()`](link)
-- [`build_custom_grns()`](link)
+- [`pathway_enrichment_of_tf_targets()`](link) outputs a directory containing pathway enrichment summaries of predicted target genes for a list of user-specified TFs.
+- [`build_custom_grns()`](link) produces customizable, condition-specific interactive or static GRN visualizations for a list of user-specified TFs and/or target genes.
 
 ### [**Module 3: Learn Regulatory Topics & Visualize Differential GRNs**](https://github.com/oncologylab/episcope/wiki/Module-3:-Learn-Regulatory-Topics-and-Visualize-Differential-GRNs)
 
 #### **Primary functions**
 - [`find_differential_links()`](link) performs pairwise comparisons and extracts differential TF->FP->target links based on a user-supplied comparison metadata table. 
-- [`train_topic_models()`](link) constructs **per–TF-cluster “documents”** containing weighted, condition- and direction-specific differential TF→TFBS→target links combining RNA and footprint (or peak) data, fuses the two representations with a **multilayer perceptron (MLP)**, and learns shared latent topics that capture joint transcriptional and regulatory programs using **variational autoencoder (VAE)** for a series of user-defined k values. 
-- [`extract_regulatory_topics()`](link) computes link-topic probabilities and automatically assigns links to topics based on a user-selected k, and generates topic summary plots. 
-- [`build_per_comparison_per_topic_differential_grns()`](link) produces interactive visualizations of differential GRNs per condition and per topic.
+- [`train_topic_models()`](link) constructs **per–TF-cluster “documents”** containing weighted, condition- and direction-specific differential TF→TFBS→target links combining RNA and footprint (or peak signal) data, fuses the two representations with a **multilayer perceptron (MLP)**, and learns shared latent topics that capture joint transcriptional and regulatory programs using **variational autoencoder (VAE)** for a series of user-defined k values. 
+- [`extract_regulatory_topics()`](link) computes term-topic and link-topic probabilities and automatically assigns terms/links to topics based on a user-selected k and probability cutoff, and generates topic summary and QC plots. 
+- [`build_per_comparison_per_topic_differential_grns()`](link) produces interactive or static visualizations of differential GRNs per condition and per topic.
 
 #### **Auxiliary functions**
-- [`run_per_condition_topic_clustering()`](link) 
-- [`run_per_condition_topic_pathway_enrichment()`](link) 
-- [`build_custom_differential_grns()`](link) 
+- [`run_per_comparison_topic_clustering()`](link) outputs directories containing comparison-specific, topic-wise clustering heatmaps of link-topic and TF-topic probabilities.
+- [`run_per_comparison_topic_pathway_enrichment()`](link) outputs a directory containing comparison-specific, topic-wise pathway enrichment summaries.
+- [`build_custom_differential_grns()`](link) produces customizable, comparison-specific interactive or static visualizations of differential GRNs for a list of user-specified TFs and/or target genes.
 
 ---
 
