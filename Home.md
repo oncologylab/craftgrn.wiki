@@ -21,7 +21,7 @@ It enables users to:
 - Extract active **TF→TFBS→gene regulatory links** within each condition and identify **differential** links between conditions.
 - Model dynamic GRNs using **multilayer perceptron (MLP)** and **variational autoencoder (VAE)**-based topic modeling to learns shared latent topics capturing joint transcriptional and regulatory programs.
 - Generate **interactive** visualizations of **topic- and condition-specific GRNs**, along with cross-topic and cross-condition summary plots of pathway enrichment, TF-target clustering, and top master TFs.
-[[https://raw.githubusercontent.com/oncologylab/episcope/refs/heads/main/figures/full_pipeline.svg|alt=full_pipeline]]
+[[https://raw.githubusercontent.com/oncologylab/episcope/refs/heads/main/figures/pipeline_full.svg|alt=full_pipeline]]
 
 
 ---
