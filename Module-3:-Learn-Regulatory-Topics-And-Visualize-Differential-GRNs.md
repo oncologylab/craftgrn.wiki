@@ -6,9 +6,10 @@
 - Per-condition TF->TFBS->target link summary matrices from Module 2
 - A metadata table specifying pairwise comparisons to compute [*(example)*](link) 
 - A TF motif cluster assignment table from Module 1
-
-[[https://raw.githubusercontent.com/oncologylab/episcope/refs/heads/main/figures/module_3.svg|alt=module_3]]
-
+<img src="https://raw.githubusercontent.com/oncologylab/episcope/refs/heads/main/figures/module_3.svg"
+     alt="module_3"
+     width="800"
+     style="display:block; margin-left:0;">
 ### **Process:**
 
 1. Compute differential links with the [`find_differential_links()`](link) function. 
