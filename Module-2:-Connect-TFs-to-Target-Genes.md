@@ -4,12 +4,10 @@
 
 - A combined multi-omic data object containing normalized signal matrices, binary flag matrices, and annotations from Module 1
 - *Optional: A 3D chromatin interaction loop file [(example)](link)* 
-[[https://raw.githubusercontent.com/oncologylab/episcope/refs/heads/main/figures/module_2.svg|alt=module_2]]
 <img src="https://raw.githubusercontent.com/oncologylab/episcope/refs/heads/main/figures/module_2.svg"
      alt="module_2"
      width="800"
      style="display:block; margin-left:0;">
-
 ### **Process:** 
 
 1. Link TF(s) with target genes using the [`link_tf_targets()`](link) function. 
