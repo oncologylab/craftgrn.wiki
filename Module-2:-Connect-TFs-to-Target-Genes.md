@@ -7,7 +7,7 @@
 [[https://raw.githubusercontent.com/oncologylab/episcope/refs/heads/main/figures/module_2.svg|alt=module_2]]
 <img src="https://raw.githubusercontent.com/oncologylab/episcope/refs/heads/main/figures/module_2.svg"
      alt="module_2"
-     width="1080"
+     width="720"
      style="display:block; margin-left:0;">
 
 ### **Process:** 
