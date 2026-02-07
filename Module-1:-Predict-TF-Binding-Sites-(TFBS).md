@@ -8,6 +8,7 @@
 - a `*.yaml` file specifying file paths to input data and other configuration settings [*(example)*](link)
 
 *Supported genomes include **hg38** and **mm10***
+[[https://raw.githubusercontent.com/oncologylab/episcope/refs/heads/main/figures/module_1.svg|alt=full_pipeline]]
 
 ### **Process:** 
 1. Load, prepare & filter input data to create a multiomic data object ready for downstream analysis using the[`load_prep_multiomic_data()`](link) function.
