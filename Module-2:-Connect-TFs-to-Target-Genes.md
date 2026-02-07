@@ -4,7 +4,7 @@
 
 - A combined multi-omic data object containing normalized signal matrices, binary flag matrices, and annotations from Module 1
 - *Optional: A 3D chromatin interaction loop file [(example)](link)* 
-
+[[https://raw.githubusercontent.com/oncologylab/episcope/refs/heads/main/figures/module_2.svg|alt=module_2]]
 <img src="https://raw.githubusercontent.com/oncologylab/episcope/refs/heads/main/figures/module_2.svg"
      alt="module_2"
      width="1080"
