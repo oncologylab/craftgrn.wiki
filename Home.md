@@ -29,7 +29,7 @@ It enables users to:
 
 ## Installation
 
-Episcope is an R package available on GitHub.
+Episcope is a package can be installed via:
 
 ```r
 # Using remotes
@@ -39,7 +39,7 @@ remotes::install_github("oncologylab/episcope")
 pak::pak("oncologylab/episcope")
 ```
 
-Dependencies (Bioconductor and CRAN):
+Dependencies:
 ```r
 install.packages(c("visNetwork", "igraph", "ggplot2", "data.table", "BiocManager"))
 BiocManager::install(c("DESeq2", "GenomicRanges", "SummarizedExperiment"))
