@@ -39,7 +39,8 @@
 ### **Output:**
 
 - A directory containing differential link tables and corresponding interactive scatter plots per comparison, and a static PDF containing all scatter plots from all comparisons.
-- A directory containing per-comparison summary tables and corresponding volcano plots of aggregated regulatory changes of all active TFs. 
+- A directory containing per-comparison master TF summary tables and corresponding summary plots of aggregated regulatory changes and connectivities of all active TFs.
+- A directory containing per-comparison summary tables of significantly enriched pathways and pathway-stratified GRN visualizations (interactive HTML files or static PDFs).
 - A directory containing a combined `doc_term.csv`[*(example)*](link), VAE topic model outputs, and model selection metrics across all user-defined *Ks*.
 - A directory containing topic-term and topic-link probability and assignment matrices, overall topic-wise TF/pathway enrichment summaries and QC plots, and subdirectories containing comparison-specific TF/pathway enrichment summaries by topics (if enabled).
 - A directory containing topic-stratified GRN visualizations for each comparison (interactive HTML files or static PDFs).
