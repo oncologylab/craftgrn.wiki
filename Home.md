@@ -1,5 +1,5 @@
 Episcope - Integrative ATAC-RNA Framework for Condition-Specific Gene Regulatory Networks
-===========================================================================================
+============================================================================================
 
 [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg?style=plastic)](https://github.com/oncologylab/episcope)
 [![License](https://img.shields.io/badge/license-MIT-green.svg?style=plastic)](https://github.com/oncologylab/episcope/blob/main/LICENSE)
